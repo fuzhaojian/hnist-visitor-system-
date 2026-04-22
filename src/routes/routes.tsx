@@ -2,8 +2,10 @@ import { type RouteObject } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { platformRoutes } from './modules/platform'
 import { tenantRoutes } from './modules/tenant'
+import { userRoutes } from './modules/user'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { TenantLayout } from '@/components/layout/TenantLayout'
+import UserLayout from '@/components/layout/UserLayout'
 import { NotFoundPage } from '@/pages/Exception/404'
 import { ForbiddenPage } from '@/pages/Exception/403'
 
@@ -29,6 +31,11 @@ export const routes: RouteObject[] = [
     path: '/',
     element: <AppLayout />,
     children: platformRoutes,
+  },
+  {
+    path: '/user',
+    element: <UserLayout />,
+    children: userRoutes,
   },
   {
     path: '/tenant-admin/:tenantId',

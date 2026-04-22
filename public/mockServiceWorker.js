@@ -5,10 +5,6 @@
  * Mock Service Worker.
  * @see https://github.com/mswjs/msw
  * - Please do NOT modify this file.
- *
- * [项目定制] fetch 事件中额外添加了 /api/ 路径过滤，仅拦截 API 请求。
- * 如需重新生成此文件（npx msw init public/），需在 navigate bypass 之后手动补回该检查：
- *   if (!new URL(event.request.url).pathname.startsWith('/api/')) return
  */
 
 const PACKAGE_VERSION = '2.12.13'
@@ -43,10 +39,6 @@ addEventListener('message', async function (event) {
 
   switch (event.data) {
     case 'KEEPALIVE_REQUEST': {
-      // SW 被浏览器闲置终止后重启时，activeClientIds 会清空。
-      // 心跳消息是客户端持续发送的，利用它将客户端 ID 重新注册，
-      // 确保 SW 重启后下一次心跳即可恢复 mock 拦截，无需页面刷新。
-      activeClientIds.add(clientId)
       sendToClient(client, {
         type: 'KEEPALIVE_RESPONSE',
       })
@@ -104,13 +96,6 @@ addEventListener('fetch', function (event) {
     return
   }
 
-  // Bypass non-API requests (static assets, version.json, etc.).
-  // All mock handlers use /api/ prefix; letting the SW passthrough other
-  // requests causes fetch failures in preview mode due to SW re-interception.
-  if (!new URL(event.request.url).pathname.startsWith('/api/')) {
-    return
-  }
-
   // Opening the DevTools triggers the "only-if-cached" request
   // that cannot be handled by the worker. Bypass such requests.
   if (
@@ -123,16 +108,8 @@ addEventListener('fetch', function (event) {
   // Bypass all requests when there are no active clients.
   // Prevents the self-unregistered worked from handling requests
   // after it's been terminated (still remains active until the next reload).
-  //
-  // [项目定制] SW 被浏览器闲置终止重启后 activeClientIds 会清空。
-  // 利用 event.clientId（发起请求的页面 ID）直接恢复，无需等待 MOCK_ACTIVATE 往返，
-  // 避免第一个请求绕过 mock 打到 GitHub Pages 返回 404。
   if (activeClientIds.size === 0) {
-    if (event.clientId) {
-      activeClientIds.add(event.clientId)
-    } else {
-      return
-    }
+    return
   }
 
   const requestId = crypto.randomUUID()

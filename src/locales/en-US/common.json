@@ -1,4 +1,4 @@
-﻿{
+{
   "confirm": "OK",
   "cancel": "Cancel",
   "delete": "Delete",
@@ -123,5 +123,28 @@
   "loading": "Loading...",
   "newVersionAvailable": "A new version is available. Please refresh to get the latest features.",
   "refreshNow": "Refresh Now",
-  "total": "Total"
+  "total": "Total",
+  "user": {
+    "systemName": "User Center",
+    "home": "Home",
+    "welcome": "Welcome back, {{name}}!",
+    "lastLogin": "Last login: {{time}}",
+    "profile": "Profile",
+    "orders": "My Orders",
+    "orderCount": "Order Count",
+    "favorites": "Favorites",
+    "points": "My Points",
+    "coupons": "Coupons",
+    "recentOrders": "Recent Orders",
+    "recommendations": "Recommended Products",
+    "orderStatus": {
+      "processing": "Processing",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "view": "View",
+    "pay": "Pay",
+    "productName": "Product {{id}}",
+    "soldCount": "Sold {{count}}"
+  }
 }

@@ -12,10 +12,11 @@
 
 ## 特性
 
-- **双层级多租户**：平台方和租户方共用一套代码，支持多平台无缝切换
+- **双层级多租户**：平台方和租户方共用一套代码，单平台入口
 - **企业级安全**：请求签名（X-Sign + Timestamp + Nonce）、可选 AES 加密、跨标签页同步登出
 - **高度可配置**：20+ 配置项自动持久化，主题/布局/表单/表格偏好实时调整
 - **现代技术栈**：Vite 5 + Zustand + React Query，极速 HMR，轻量状态管理
+- **用户中心**：新增用户页面，包含首页、订单、收藏和个人资料等功能
 
 ---
 
@@ -99,6 +100,10 @@ ZX-Admin/
 │   ├── hooks/               # 自定义 Hooks
 │   ├── locales/             # 国际化翻译（zh-CN/en-US/ja-JP）
 │   ├── pages/               # 页面组件
+│   │   ├── Platform/        # 平台端页面
+│   │   ├── Tenant/          # 租户端页面
+│   │   ├── User/            # 用户中心页面
+│   │   └── Exception/       # 异常页面
 │   ├── routes/              # 路由配置与守卫
 │   ├── services/            # 业务逻辑层（角色/菜单树转换等）
 │   ├── stores/              # Zustand 状态管理
@@ -176,6 +181,10 @@ Mock 模式下确保 `VITE_API_BASE_URL` 为空，使用 `admin` / `zx@123`。�
 **如何添加新菜单？**
 - 平台菜单：编辑 `src/constants/menu/platformMenu.tsx`
 - 租户菜单：编辑 `src/constants/menu/tenantMenu.tsx`
+- 用户菜单：编辑 `src/components/layout/UserLayout.tsx` 中的 menuItems
+
+**如何访问用户页面？**
+普通用户登录后会自动跳转到用户页面，管理员登录后会进入后台管理页面。
 
 **跨域问题如何解决？**
 开发环境在 `vite.config.ts` 中配置代理，生产环境通过 Nginx 反向代理或后端配置 CORS。

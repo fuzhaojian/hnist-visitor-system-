@@ -29,17 +29,10 @@ export const LoginPage: React.FC = () => {
   const { token: themeToken } = theme.useToken()
   const { t } = useTranslation('login')
 
-  const isSwitchMode = !!searchParams.get('switch') && !!token
-
-  const [step, setStep] = useState<Step>(isSwitchMode ? 'selectPlatform' : 'login')
-  const [platforms, setPlatforms] = useState<Platform[]>([])
   const [tempToken, setTempToken] = useState('')
   const [platformLoading, setPlatformLoading] = useState<number | null>(null)
-  const [fetchingPlatforms, setFetchingPlatforms] = useState(false)
   const [captchaVerified, setCaptchaVerified] = useState(false)
-  const [hoveredPlatformId, setHoveredPlatformId] = useState<number | null>(null)
   const [loginLoading, setLoginLoading] = useState(false)
-  const [stepTransition, setStepTransition] = useState(false)
   const [exiting, setExiting] = useState(false)
 
   /** 淡出整个页面后再跳转 */
@@ -48,59 +41,37 @@ export const LoginPage: React.FC = () => {
     setTimeout(() => navigate(path), 350)
   }
 
-  // 切换平台模式：用正式 token 获取平台列表
-  useEffect(() => {
-    if (isSwitchMode) {
-      setFetchingPlatforms(true)
-      getPlatforms()
-        .then((data) => {
-          setPlatforms(data)
-        })
-        .catch((err) => {
-          if (err?.code === 401) {
-            message.error(t('common:loginExpired'))
-            storeLogout()
-            removeUserInfo()
-            setStep('login')  // 重置到登录步骤
-            navigate('/login', { replace: true })
-            return
-          }
-          message.error(t('getPlatformListFailed'))
-          navigate(-1)
-        })
-        .finally(() => setFetchingPlatforms(false))
-    }
-  }, [])
+
 
   const handleSubmit = async (values: { username: string; password: string }) => {
     setLoginLoading(true)
     try {
       const { tempToken: token, platforms: list } = await preLogin(values)
       setTempToken(token)
-      if (list.length === 1) {
-        // 只有一个平台，直接登录
-        setPlatformLoading(list[0].id)
-        const result = await loginPlatform({ tempToken: token, platformId: list[0].id })
-        console.log('[Login] API response:', result) // 调试日志
-        setGlobalToken(result.token)
-        setSaasName(result.saasName)
-        setPermissions(result.permissions)
-        setUserInfo(result.userInfo)
-        setGlobalUserInfo(result.userInfo)
-        removeAllTabs()
-        message.success(`${t('entered')}${list[0].name}`)
-        setSystemName(list[0].name)
-        navigateWithTransition(list[0].path)
-        setPlatformLoading(null)
-      } else {
-        setPlatforms(list)
-        // 先淡出，再切换步骤并淡入
-        setStepTransition(true)
-        setTimeout(() => {
-          setStep('selectPlatform')
-          setStepTransition(false)
-        }, 250)
+      // 直接登录（只有一个平台）
+      setPlatformLoading(list[0].id)
+      const result = await loginPlatform({ tempToken: token, platformId: list[0].id })
+      console.log('[Login] API response:', result) // 调试日志
+      setGlobalToken(result.token)
+      setSaasName(result.saasName)
+      setPermissions(result.permissions)
+      setUserInfo(result.userInfo)
+      setGlobalUserInfo(result.userInfo)
+      removeAllTabs()
+      message.success(`${t('entered')}${list[0].name}`)
+      setSystemName(list[0].name)
+      
+      // 根据用户角色跳转不同页面
+      const userRoles = result.userInfo?.roles || []
+      let redirectPath = list[0].path
+      
+      // 检查是否为普通用户角色
+      if (userRoles.includes('普通用户')) {
+        redirectPath = '/user'
       }
+      
+      navigateWithTransition(redirectPath)
+      setPlatformLoading(null)
     } catch (err: any) {
       if (err?.msg) {
         message.error(err.msg)
@@ -110,57 +81,9 @@ export const LoginPage: React.FC = () => {
     }
   }
 
-  const handleSelectPlatform = async (platform: Platform) => {
-    setPlatformLoading(platform.id)
-    try {
-      let newToken: string
-      let saasName: string
-      let permissions: string[]
-      let userInfo: { id: number; username: string; nickname: string; avatar?: string }
 
-      if (isSwitchMode) {
-        const result = await switchPlatform({ platformId: platform.id })
-        console.log('[Login] Switch platform response:', result) // 调试日志
-        broadcastAuthEvent('switchPlatform')
-        newToken = result.token
-        saasName = result.saasName
-        permissions = result.permissions
-        userInfo = result.userInfo
-      } else {
-        const result = await loginPlatform({ tempToken, platformId: platform.id })
-        console.log('[Login] Login platform response:', result) // 调试日志
-        newToken = result.token
-        saasName = result.saasName
-        permissions = result.permissions
-        userInfo = result.userInfo
-      }
-
-      setGlobalToken(newToken)
-      setSaasName(saasName)
-      setPermissions(permissions)
-      setUserInfo(userInfo)
-      setGlobalUserInfo(userInfo)
-      removeAllTabs()
-
-      message.success(`${t('entered')}${platform.name}`)
-      setSystemName(platform.name)
-      navigateWithTransition(platform.path)
-    } catch (err: any) {
-      // switchPlatform 的 401 不再触发全局 handleUnauthorized，需在此处理
-      if (err?.code === 401) {
-        message.error(t('common:loginExpired'))
-        storeLogout()
-        removeUserInfo()
-        navigate('/login', { replace: true })
-      }
-      // 其他错误消息已在 request.ts 中显示
-    } finally {
-      setPlatformLoading(null)
-    }
-  }
 
   const features = [
-    { icon: <CloudServerOutlined />, title: t('featureMultiPlatform'), desc: t('featureMultiPlatformDesc') },
     { icon: <SafetyCertificateOutlined />, title: t('featurePermission'), desc: t('featurePermissionDesc') },
     { icon: <SkinOutlined />, title: t('featureTheme'), desc: t('featureThemeDesc') },
   ]
@@ -340,92 +263,7 @@ export const LoginPage: React.FC = () => {
     }
   `
 
-  const renderPlatformSelect = () => (
-    <div style={{ width: '100%', maxWidth: 400 }}>
-      <h2 style={{ fontSize: 24, fontWeight: 600, marginBottom: 8 }}>
-        {isSwitchMode ? t('selectPlatformTab') : t('choosePlatformTab')}
-      </h2>
-      <p style={{ color: '#999', marginBottom: 32 }}>{t('selectPlatformDesc')}</p>
 
-      {fetchingPlatforms ? (
-        <div style={{ textAlign: 'center', padding: '40px 0' }}>
-          <Spin size="large" />
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxHeight: 'calc(100vh - 280px)', overflowY: 'auto', padding: '32px', margin: '-32px' }}>
-          {platforms.map((platform) => {
-            const isHovered = hoveredPlatformId === platform.id
-            const isDisabled = !!platformLoading && platformLoading !== platform.id
-            const isLoading = platformLoading === platform.id
-            return (
-            <Card
-              key={platform.id}
-              className={`platform-card${isDisabled ? ' disabled' : ''}${isLoading ? ' loading' : ''}`}
-              onClick={() => !platformLoading && handleSelectPlatform(platform)}
-              onMouseEnter={() => { if (!isDisabled && !isLoading) setHoveredPlatformId(platform.id) }}
-              onMouseLeave={() => setHoveredPlatformId(null)}
-              style={{
-                borderRadius: 12,
-                overflow: 'hidden',
-                border: `1px solid ${isHovered ? themeToken.colorPrimary : themeToken.colorBorderSecondary}`,
-                boxShadow: isHovered ? `0 12px 28px ${themeToken.colorPrimary}30, 0 4px 12px rgba(0,0,0,0.08)` : 'none',
-                transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
-                transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
-                cursor: isDisabled || isLoading ? 'not-allowed' : 'pointer',
-                opacity: isDisabled ? 0.5 : 1,
-              }}
-              styles={{
-                body: {
-                  padding: '20px 24px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 16,
-                },
-              }}
-            >
-              <div
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 12,
-                  background: `linear-gradient(135deg, ${themeToken.colorPrimary}, ${themeToken.colorPrimaryHover})`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff',
-                  fontSize: 22,
-                  flexShrink: 0,
-                  transform: isHovered ? 'scale(1.1)' : 'scale(1)',
-                  transition: 'transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
-                }}
-              >
-                <AppstoreOutlined />
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 4 }}>
-                  {platform.name}
-                </div>
-                {platform.description && (
-                  <div style={{ color: '#999', fontSize: 13 }}>
-                    {platform.description}
-                  </div>
-                )}
-              </div>
-              {isLoading ? <Spin size="small" /> : (
-                <RightOutlined style={{
-                  fontSize: 14,
-                  color: isHovered ? themeToken.colorPrimary : '#ccc',
-                  transform: isHovered ? 'translateX(4px)' : 'translateX(0)',
-                  transition: 'transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.35s',
-                }} />
-              )}
-            </Card>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
 
   return (
     <div className={`login-container${exiting ? ' login-exiting' : ''}`}>
@@ -497,12 +335,9 @@ export const LoginPage: React.FC = () => {
             width: '100%',
             display: 'flex',
             justifyContent: 'center',
-            opacity: stepTransition ? 0 : 1,
-            transform: stepTransition ? 'translateY(10px)' : 'translateY(0)',
-            transition: 'opacity 0.25s ease, transform 0.25s ease',
           }}
         >
-          {step === 'login' ? renderLoginForm() : renderPlatformSelect()}
+          {renderLoginForm()}
         </div>
       </div>
     </div>

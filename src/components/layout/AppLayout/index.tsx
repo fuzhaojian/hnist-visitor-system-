@@ -80,16 +80,8 @@ export const AppLayout: FC = () => {
     routes: convertMenuToRoutes(filteredMenuItems),
   }), [filteredMenuItems])
 
-  const handleExtraMenuClick = useCallback((key: string) => {
-    if (key === 'switchPlatform') {
-      navigate('/login?switch=1')
-    }
-  }, [navigate])
-
   const extraMenuItems = useMemo(() => [
-    { type: 'divider' as const },
-    { key: 'switchPlatform', label: t('common:switchPlatform'), icon: <SwapOutlined /> },
-  ], [t])
+  ], [])
 
   const headerActions = useMemo(() => (
     <OverflowActions gap={4}>
@@ -127,7 +119,6 @@ export const AppLayout: FC = () => {
       homePath="/"
       headerActions={headerActions}
       extraMenuItems={extraMenuItems}
-      onExtraMenuClick={handleExtraMenuClick}
       footerText={systemName}
       watermarkContent={systemName}
       breadcrumbRender={showBreadcrumb ? undefined : false}

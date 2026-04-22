@@ -36,10 +36,7 @@ export const Guard = memo(function Guard({ children }: { children: React.ReactNo
   }
 
   if (token && normalizedPath === '/login') {
-    const params = new URLSearchParams(location.search)
-    if (!params.get('switch')) {
-      return <Navigate to="/" replace />
-    }
+    return <Navigate to="/" replace />
   }
 
   // token 存在但权限尚未从后端加载，等待中（避免放行未授权访问）

@@ -1,4 +1,4 @@
-﻿{
+{
   "confirm": "确定",
   "cancel": "取消",
   "delete": "删除",
@@ -123,5 +123,28 @@
   "loading": "加载中...",
   "newVersionAvailable": "检测到新版本，请刷新页面以获取最新功能",
   "refreshNow": "立即刷新",
-  "total": "合计"
+  "total": "合计",
+  "user": {
+    "systemName": "用户中心",
+    "home": "首页",
+    "welcome": "欢迎回来，{{name}}！",
+    "lastLogin": "上次登录：{{time}}",
+    "profile": "个人资料",
+    "orders": "我的订单",
+    "orderCount": "订单总数",
+    "favorites": "收藏商品",
+    "points": "我的积分",
+    "coupons": "优惠券",
+    "recentOrders": "最近订单",
+    "recommendations": "推荐商品",
+    "orderStatus": {
+      "processing": "处理中",
+      "completed": "已完成",
+      "cancelled": "已取消"
+    },
+    "view": "查看",
+    "pay": "支付",
+    "productName": "商品 {{id}}",
+    "soldCount": "已售 {{count}} 件"
+  }
 }
