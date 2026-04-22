@@ -1,0 +1,124 @@
+@import '@/config/styles/variables.scss';
+
+.commonLayout {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    height: var(--height-header);
+    background-color: var(--color-bg-card);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--spacing-lg);
+    justify-content: space-between;
+}
+
+.logoArea {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.logoImg {
+    width: 40px;
+    height: 40px;
+}
+
+.logoText {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--color-primary);
+    margin: 0;
+}
+
+.systemName {
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+}
+
+.userArea {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.welcomeText {
+    color: var(--color-text-secondary);
+}
+
+.avatar {
+    width: var(--size-avatar);
+    height: var(--size-avatar);
+}
+
+.sider {
+    background-color: var(--color-bg-sidebar);
+
+    :global(.ant-menu) {
+        background-color: var(--color-bg-sidebar);
+        border: none;
+    }
+
+    :global(.ant-menu-item) {
+        color: #fff;
+
+        &:hover {
+            background-color: var(--color-bg-sidebar-hover);
+            color: #fff;
+        }
+    }
+
+    :global(.ant-menu-item-selected) {
+        background-color: var(--color-primary) !important;
+        color: #fff !important;
+        font-weight: 600;
+    }
+
+    :global(.ant-menu-submenu-title) {
+        color: #fff;
+
+        &:hover {
+            background-color: var(--color-bg-sidebar-hover);
+            color: #fff;
+        }
+    }
+
+    :global(.ant-menu-submenu-selected) {
+        :global(.ant-menu-submenu-title) {
+            color: #fff;
+        }
+    }
+
+    :global(.ant-menu-submenu-popup) {
+        background-color: var(--color-bg-sidebar) !important;
+        border: none !important;
+
+        :global(.ant-menu-item) {
+            color: #fff;
+
+            &:hover {
+                background-color: var(--color-bg-sidebar-hover);
+            }
+
+            &.ant-menu-item-selected {
+                background-color: var(--color-primary) !important;
+                color: #fff !important;
+            }
+        }
+    }
+}
+
+.menu {
+    background-color: transparent;
+    border: none;
+}
+
+.content {
+    flex: 1;
+    padding: var(--spacing-lg);
+    overflow-y: auto;
+    background-color: var(--color-bg-page);
+}
