@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Layout, Menu, Avatar, Dropdown, Button } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Layout, Menu, Avatar, Dropdown, Button, message } from 'antd';
 import {
     UserOutlined,
     SettingOutlined,
@@ -8,6 +8,7 @@ import {
     LogoutOutlined,
     HomeOutlined
 } from '@ant-design/icons';
+import { getUserInfo } from '@/api/user';
 import styles from './AdminLayout.module.scss';
 import logo from '@/assets/hero.png';
 
@@ -21,6 +22,29 @@ interface SystemLayoutProps {
 const SystemLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) => {
     const [collapsed, setCollapsed] = useState(false);
     const [currentSelectedKey, setCurrentSelectedKey] = useState('home');
+    const [userInfo, setUserInfo] = useState<any>(null);
+
+    useEffect(() => {
+        fetchUserInfo();
+    }, []);
+
+    const fetchUserInfo = async () => {
+        try {
+            const res = await getUserInfo();
+            if (res.code === 200 || res.code === 0) {
+                setUserInfo(res.data);
+            } else {
+                message.error(res.message || '获取用户信息失败');
+            }
+        } catch (error) {
+            console.error('获取用户信息失败:', error);
+        }
+    };
+
+    const handleLogout = () => {
+        localStorage.removeItem('token');
+        window.location.href = '/login';
+    };
 
     // 用户下拉菜单
     const userMenuItems = [
@@ -28,6 +52,7 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) =
             key: 'logout',
             icon: <LogoutOutlined />,
             label: '退出登录',
+            onClick: handleLogout,
         },
     ];
 
@@ -93,10 +118,14 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) =
                 <div className={styles.userArea}>
                     <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" >
                         <Button type="text" className={styles.welcomeText} >
-                            欢迎您，admin
+                            欢迎您，{userInfo?.nickname || userInfo?.username || 'admin'}
                         </Button>
                     </Dropdown>
-                    <Avatar icon={<UserOutlined />} className={styles.avatar} />
+                    <Avatar
+                        src={userInfo?.avatar}
+                        icon={<UserOutlined />}
+                        className={styles.avatar}
+                    />
                 </div>
             </Header>
 

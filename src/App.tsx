@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Carousel } from 'antd';
-import HomePage from './pages/AdminManagement/home/index';
 import AdminLayout from './layouts/AdminLayout';
+import RecordPage from './pages/AdminManagement/record';
 
 // 页面类型定义
 type PageType = 'home' | 'account-list' | 'account-add' | 'account-password' | 'query-record' | 'settings' | 'approval';
@@ -36,12 +37,7 @@ const App: React.FC = () => {
           </div>
         );
       case 'query-record':
-        return (
-          <div style={{ padding: '20px' }}>
-            <h2>查询入校记录</h2>
-            <p>页面开发中...</p>
-          </div>
-        );
+        return <RecordPage />;
       case 'settings':
         return (
           <div style={{ padding: '20px' }}>
@@ -138,9 +134,16 @@ const App: React.FC = () => {
   };
 
   return (
-    <AdminLayout onPageChange={setCurrentPage}>
-      {renderPageContent()}
-    </AdminLayout>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/home" replace />} />
+        <Route path="/home" element={
+          <AdminLayout onPageChange={setCurrentPage}>
+            {renderPageContent()}
+          </AdminLayout>
+        } />
+      </Routes>
+    </BrowserRouter>
   );
 };
 
