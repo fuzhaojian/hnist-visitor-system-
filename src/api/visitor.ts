@@ -70,3 +70,10 @@ export const deleteVisitor = (id: number) => {
     method: 'DELETE',
   });
 };
+
+export const getUserInfo = () => {
+  return request({
+    url: '/admin/user/info/',
+    method: 'GET',
+  });
+};

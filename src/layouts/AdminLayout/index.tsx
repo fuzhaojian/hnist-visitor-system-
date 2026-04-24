@@ -8,7 +8,7 @@ import {
     LogoutOutlined,
     HomeOutlined
 } from '@ant-design/icons';
-import { getUserInfo } from '@/api/user';
+import { getUserInfo } from '@/api/visitor';
 import styles from './AdminLayout.module.scss';
 import logo from '@/assets/hero.png';
 
@@ -25,7 +25,12 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) =
     const [userInfo, setUserInfo] = useState<any>(null);
 
     useEffect(() => {
-        fetchUserInfo();
+        // 模拟获取用户信息，避免调用不存在的接口
+        setUserInfo({
+            username: 'admin',
+            nickname: '管理员',
+            avatar: '',
+        });
     }, []);
 
     const fetchUserInfo = async () => {

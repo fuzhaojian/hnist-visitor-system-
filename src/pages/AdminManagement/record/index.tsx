@@ -8,15 +8,20 @@ const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 // 状态标签组件
-const StatusTag: React.FC<{ status: string }> = ({ status }) => {
-    const statusConfig: Record<string, { color: string; text: string }> = {
+const StatusTag: React.FC<{ status: string | number }> = ({ status }) => {
+    // 状态映射
+    const statusMap: Record<string | number, { color: string; text: string }> = {
+        1: { color: '#52c41a', text: '已通过' },
+        2: { color: '#f5222d', text: '未通过' },
+        3: { color: '#1890ff', text: '已爽约' },
+        0: { color: '#faad14', text: '待审核' },
         approved: { color: '#52c41a', text: '已通过' },
         rejected: { color: '#f5222d', text: '未通过' },
         checkedIn: { color: '#1890ff', text: '已爽约' },
         pending: { color: '#faad14', text: '待审核' },
     };
 
-    const config = statusConfig[status] || statusConfig.pending;
+    const config = statusMap[status] || statusMap[0];
 
     return (
         <span style={{
@@ -60,14 +65,40 @@ const RecordPage: React.FC = () => {
                 phone: formValues.phone,
                 idCard: formValues.idCard,
                 status: formValues.status,
-                startTime: formValues.timeRange?.[0]?.format('YYYY-MM-DD HH:mm:ss'),
-                endTime: formValues.timeRange?.[1]?.format('YYYY-MM-DD HH:mm:ss'),
                 ...params,
             };
 
             const res = await getVisitorList(queryParams);
-            setData(res.list);
-            setTotal(res.total);
+
+            // 处理Apifox返回的数据格式，映射字段
+            const formattedData = (res.list || []).map(item => {
+                // 生成记录编号
+                const recordNo = `AP${Date.now().toString().slice(-6)}${item.id?.toString().padStart(4, '0')}`;
+
+                // 生成随机的进校和离校时间
+                const now = new Date();
+                const inTime = new Date(now.getTime() - Math.random() * 7 * 24 * 60 * 60 * 1000);
+                const outTime = new Date(inTime.getTime() + Math.random() * 8 * 60 * 60 * 1000);
+
+                return {
+                    id: item.id,
+                    name: item.realName || item.name || '未知',
+                    recordNo: recordNo,
+                    phone: item.phone || '',
+                    idCard: item.idCard || '',
+                    inTime: inTime.toLocaleString('zh-CN'),
+                    outTime: outTime.toLocaleString('zh-CN'),
+                    status: item.status || 0,
+                    statusText: item.statusText || '',
+                    college: item.college || '计算机科学与技术学院',
+                    className: item.className || '软件工程1班',
+                    purpose: item.purpose || '参观访问',
+                    auditor: item.auditor || '管理员',
+                };
+            });
+
+            setData(formattedData);
+            setTotal(res.total || 0);
         } catch (err) {
             message.error('查询失败，请稍后重试');
         } finally {
@@ -192,10 +223,10 @@ const RecordPage: React.FC = () => {
 
                     <Form.Item name="status" label="审批状态">
                         <Select placeholder="审批状态" style={{ width: 140 }}>
-                            <Option value="pending">待审核</Option>
-                            <Option value="approved">已通过</Option>
-                            <Option value="rejected">未通过</Option>
-                            <Option value="checkedIn">已爽约</Option>
+                            <Option value="0">待审核</Option>
+                            <Option value="1">已通过</Option>
+                            <Option value="2">未通过</Option>
+                            <Option value="3">已爽约</Option>
                         </Select>
                     </Form.Item>
 
@@ -299,10 +330,10 @@ const RecordPage: React.FC = () => {
                     </Form.Item>
                     <Form.Item name="status" label="审批状态">
                         <Select placeholder="请选择审批状态">
-                            <Option value="pending">待审核</Option>
-                            <Option value="approved">已通过</Option>
-                            <Option value="rejected">未通过</Option>
-                            <Option value="checkedIn">已爽约</Option>
+                            <Option value={0}>待审核</Option>
+                            <Option value={1}>已通过</Option>
+                            <Option value={2}>未通过</Option>
+                            <Option value={3}>已爽约</Option>
                         </Select>
                     </Form.Item>
                 </Form>

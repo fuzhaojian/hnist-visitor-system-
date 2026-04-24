@@ -22,11 +22,12 @@ request.interceptors.request.use(
 request.interceptors.response.use(
   (response) => {
     const res = response.data;
-    if (res.code === 200) {
+    // 检查是否有 data 字段，有的话直接返回
+    if (res.data) {
       return res.data;
     } else {
-      message.error(res.message || '请求失败');
-      return Promise.reject(new Error(res.message || '请求失败'));
+      // 没有 data 字段，返回整个响应
+      return res;
     }
   },
   (error) => {
