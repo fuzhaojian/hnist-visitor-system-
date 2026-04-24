@@ -15,9 +15,9 @@ export default defineConfig({
     open: true,
     proxy: {
       '/renren-fast': {
-        target: 'http://127.0.0.1:4523/m1/8117951-7875049-default',
+        target: 'http://localhost:8080',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/renren-fast/, ''),
+        // 不需要 rewrite，因为后端路径也是 /renren-fast 开头
       }
     }
   },
