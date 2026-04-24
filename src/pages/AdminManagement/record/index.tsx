@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Form, Input, Select, DatePicker, Button, Table, Pagination, message, Modal, Drawer } from 'antd';
 import { SearchOutlined, DownloadOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { getVisitorList, updateVisitor, deleteVisitor, type VisitorInfo, type VisitorListParams } from '@/api/visitor';
+import { getUserExtList, updateUserExt, deleteUserExt, type UserExtInfo, type UserExtListParams } from '@/api/user';
 import styles from './record.module.scss';
 
 const { RangePicker } = DatePicker;
@@ -24,41 +24,46 @@ const StatusTag: React.FC<{ status: string | number }> = ({ status }) => {
     const config = statusMap[status] || statusMap[0];
 
     return (
-        <span style={{
-            display: 'inline-block',
-            padding: '2px 8px',
-            borderRadius: '4px',
-            backgroundColor: config.color,
-            color: 'white',
-            fontSize: '12px',
-        }}>
+        <span
+            style={{
+                display: 'inline-block',
+                padding: '2px 8px',
+                borderRadius: '4px',
+                backgroundColor: config.color,
+                color: 'white',
+                fontSize: '12px',
+            }}
+        >
             {config.text}
         </span>
     );
 };
 
 const RecordPage: React.FC = () => {
+    // 表单实例
     const [form] = Form.useForm();
     const [editForm] = Form.useForm();
-    const [data, setData] = useState<VisitorInfo[]>([]);
+
+    // 状态管理
+    const [data, setData] = useState<UserExtInfo[]>([]);
     const [loading, setLoading] = useState(false);
     const [current, setCurrent] = useState(1);
-    const [pageSize] = useState(10);
+    const [pageSize] = useState(7); // 每页显示7条记录
     const [total, setTotal] = useState(0);
     const [editDrawerVisible, setEditDrawerVisible] = useState(false);
     const [currentEditId, setCurrentEditId] = useState<number | null>(null);
 
-    // 1. 页面加载时获取列表
+    // 页面加载时获取列表数据
     useEffect(() => {
         fetchList();
     }, [current, pageSize]);
 
-    // 2. 获取列表数据
-    const fetchList = async (params?: Partial<VisitorListParams>) => {
+    // 获取列表数据
+    const fetchList = async (params?: Partial<UserExtListParams>) => {
         setLoading(true);
         try {
             const formValues = form.getFieldsValue();
-            const queryParams: VisitorListParams = {
+            const queryParams: UserExtListParams = {
                 page: current,
                 pageSize,
                 name: formValues.name,
@@ -68,34 +73,24 @@ const RecordPage: React.FC = () => {
                 ...params,
             };
 
-            const res = await getVisitorList(queryParams);
+            const res = await getUserExtList(queryParams);
 
-            // 处理Apifox返回的数据格式，映射字段
-            const formattedData = (res.list || []).map(item => {
-                // 生成记录编号
-                const recordNo = `AP${Date.now().toString().slice(-6)}${item.id?.toString().padStart(4, '0')}`;
-
-                // 生成随机的进校和离校时间
-                const now = new Date();
-                const inTime = new Date(now.getTime() - Math.random() * 7 * 24 * 60 * 60 * 1000);
-                const outTime = new Date(inTime.getTime() + Math.random() * 8 * 60 * 60 * 1000);
-
-                return {
-                    id: item.id,
-                    name: item.realName || item.name || '未知',
-                    recordNo: recordNo,
-                    phone: item.phone || '',
-                    idCard: item.idCard || '',
-                    inTime: inTime.toLocaleString('zh-CN'),
-                    outTime: outTime.toLocaleString('zh-CN'),
-                    status: item.status || 0,
-                    statusText: item.statusText || '',
-                    college: item.college || '计算机科学与技术学院',
-                    className: item.className || '软件工程1班',
-                    purpose: item.purpose || '参观访问',
-                    auditor: item.auditor || '管理员',
-                };
-            });
+            // 处理返回的数据格式，映射字段
+            const formattedData = (res.list || []).map(item => ({
+                id: item.id,
+                name: item.realName || item.name || '未知',
+                recordNo: item.recordNo || `AP${Date.now().toString().slice(-6)}${item.id?.toString().padStart(4, '0')}`,
+                phone: item.phone || '',
+                idCard: item.idCard || '',
+                inTime: item.inTime || item.startTime || new Date().toLocaleString('zh-CN'),
+                outTime: item.outTime || item.endTime || new Date().toLocaleString('zh-CN'),
+                status: item.status || 0,
+                statusText: item.statusText || '',
+                college: item.college || item.department || '',
+                className: item.className || item.class || '',
+                purpose: item.purpose || item.reason || '',
+                auditor: item.auditor || item.approver || '',
+            }));
 
             setData(formattedData);
             setTotal(res.total || 0);
@@ -106,13 +101,13 @@ const RecordPage: React.FC = () => {
         }
     };
 
-    // 3. 查询按钮点击
+    // 查询按钮点击事件
     const handleQuery = () => {
         setCurrent(1); // 查询时重置到第一页
         fetchList();
     };
 
-    // 4. 一键筛选当天入校
+    // 一键筛选当天入校
     const handleTodayQuery = () => {
         const today = new Date();
         const start = new Date(today.setHours(0, 0, 0, 0));
@@ -123,26 +118,26 @@ const RecordPage: React.FC = () => {
         handleQuery();
     };
 
-    // 5. 生成数据报表
+    // 生成数据报表
     const handleExport = () => {
         message.success('报表导出成功');
         // 真实项目：调用导出接口
     };
 
-    // 6. 打开编辑弹窗
-    const handleEdit = (record: VisitorInfo) => {
+    // 打开编辑弹窗
+    const handleEdit = (record: UserExtInfo) => {
         setCurrentEditId(record.id);
         editForm.setFieldsValue(record);
         setEditDrawerVisible(true);
     };
 
-    // 7. 提交编辑
+    // 提交编辑
     const handleEditSubmit = async () => {
         try {
             const values = await editForm.validateFields();
             if (!currentEditId) return;
 
-            await updateVisitor(currentEditId, values);
+            await updateUserExt(currentEditId, values);
             message.success('修改成功');
             setEditDrawerVisible(false);
             fetchList(); // 刷新列表
@@ -151,14 +146,14 @@ const RecordPage: React.FC = () => {
         }
     };
 
-    // 8. 删除记录
+    // 删除记录
     const handleDelete = (id: number) => {
         Modal.confirm({
             title: '确认删除',
             content: '确定要删除这条入校记录吗？删除后无法恢复',
             onOk: async () => {
                 try {
-                    await deleteVisitor(id);
+                    await deleteUserExt(id);
                     message.success('删除成功');
                     fetchList(); // 刷新列表
                 } catch (err) {
@@ -200,6 +195,7 @@ const RecordPage: React.FC = () => {
     return (
         <div>
             <Card className={styles.pageCard}>
+                {/* 页面标题 */}
                 <h2 className={styles.pageTitle}>查询入校记录</h2>
 
                 {/* 查询筛选区 */}
@@ -231,7 +227,11 @@ const RecordPage: React.FC = () => {
                     </Form.Item>
 
                     <Form.Item name="timeRange" label="选择时间">
-                        <RangePicker showTime format="YYYY-MM-DD HH:mm" placeholder={['开始日期时间', '结束日期时间']} />
+                        <RangePicker
+                            showTime
+                            format="YYYY-MM-DD HH:mm"
+                            placeholder={['开始日期时间', '结束日期时间']}
+                        />
                     </Form.Item>
 
                     <Form.Item>
@@ -284,9 +284,7 @@ const RecordPage: React.FC = () => {
                         total={total}
                         showTotal={(total) => `共 ${total} 条`}
                         showQuickJumper
-                        onChange={(page) => {
-                            setCurrent(page);
-                        }}
+                        onChange={(page) => setCurrent(page)}
                     />
                 </div>
             </Card>

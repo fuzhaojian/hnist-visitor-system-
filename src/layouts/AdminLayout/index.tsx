@@ -8,7 +8,7 @@ import {
     LogoutOutlined,
     HomeOutlined
 } from '@ant-design/icons';
-import { getUserInfo } from '@/api/visitor';
+import { getUserInfo } from '@/api/user';
 import styles from './AdminLayout.module.scss';
 import logo from '@/assets/hero.png';
 
