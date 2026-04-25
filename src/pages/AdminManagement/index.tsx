@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
 import HomePage from './home/index';
 import RecordPage from './record/index';
 import AdminLayout from '@/layouts/AdminLayout';
 
-// 页面类型定义
 type PageType = 'home' | 'account-list' | 'account-add' | 'account-password' | 'query-record' | 'settings' | 'approval';
 
 const AdminManagement: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<PageType>('home');
 
-  // 渲染当前页面内容
   const renderPageContent = () => {
     switch (currentPage) {
       case 'home':

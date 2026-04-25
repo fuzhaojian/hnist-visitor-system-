@@ -1,6 +1,5 @@
 import React from 'react';
 import { Card, Carousel } from 'antd';
-import AdminLayout from '@/layouts/AdminLayout';
 import styles from './home.module.scss';
 import campus1 from '@/assets/images/OIP-C.we.jpg';
 import campus2 from '@/assets/images/OIP-C.web.jpg';
@@ -10,10 +9,9 @@ interface HomePageProps {
     onPageChange: (page: string) => void;
 }
 
-const HomePage: React.FC<HomePageProps> = ({ onPageChange }) => {
+const HomePage: React.FC<HomePageProps> = () => {
     return (
-        <AdminLayout onPageChange={onPageChange}>
-            {/* 轮播图 */}
+        <div>
             <Carousel autoplay className={styles.carousel}>
                 <div>
                     <img src={campus1} alt="校园风景1" className={styles.carouselImg} />
@@ -26,7 +24,6 @@ const HomePage: React.FC<HomePageProps> = ({ onPageChange }) => {
                 </div>
             </Carousel>
 
-            {/* 系统功能说明 */}
             <Card className={styles.functionCard}>
                 <h2 className={styles.functionTitle}>系统功能说明</h2>
 
@@ -72,7 +69,7 @@ const HomePage: React.FC<HomePageProps> = ({ onPageChange }) => {
                     </ul>
                 </div>
             </Card>
-        </AdminLayout>
+        </div>
     );
 };
 
