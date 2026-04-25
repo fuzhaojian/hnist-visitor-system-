@@ -65,6 +65,7 @@ const AdminLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) =>
             label: '查询与统计',
             children: [
                 { key: 'query-record', label: '查询入校记录' },
+                { key: 'time-management', label: '时间管理表' },
             ],
         },
         {

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import HomePage from './home/index';
 import RecordPage from './record/index';
+import TimeManagementPage from './time-management';
 import AdminLayout from '@/layouts/AdminLayout';
 
-type PageType = 'home' | 'account-list' | 'account-add' | 'account-password' | 'query-record' | 'settings' | 'approval';
+type PageType = 'home' | 'account-list' | 'account-add' | 'account-password' | 'query-record' | 'settings' | 'approval' | 'time-management';
 
 const AdminManagement: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<PageType>('home');
@@ -49,6 +50,8 @@ const AdminManagement: React.FC = () => {
             <p>页面开发中...</p>
           </div>
         );
+      case 'time-management':
+        return <TimeManagementPage />;
       default:
         return <HomePage />;
     }

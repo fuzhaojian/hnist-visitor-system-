@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Card, Form, Input, Select, DatePicker, Button, Table, Pagination, message, Modal, Drawer } from 'antd';
-import { SearchOutlined, DownloadOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { getUserRecordList, deleteUserRecord, updateUserRecord, type UserQueryParams, type UserItem } from '@/api/record';
+import { Card, Form, Input, Select, DatePicker, Button, Table, Pagination, message, Modal } from 'antd';
+import { SearchOutlined, DownloadOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
+import { getUserRecordList, deleteUserRecord, type UserQueryParams, type UserItem } from '@/api/record';
 import styles from './record.module.scss';
 
 const { RangePicker } = DatePicker;
@@ -16,10 +16,7 @@ const getFilterFromStorage = (): any => {
         const stored = localStorage.getItem(FILTER_STORAGE_KEY);
         if (!stored) return {};
         const parsed = JSON.parse(stored);
-        // 处理日期范围，将字符串转换为 Date 对象
-        if (parsed.timeRange && Array.isArray(parsed.timeRange)) {
-            parsed.timeRange = parsed.timeRange.map((str: string) => str ? new Date(str) : null);
-        }
+        // 暂时不处理日期范围，避免 antd 6.x 的 dayjs 兼容问题
         return parsed;
     } catch (error) {
         console.error('获取存储的筛选条件失败:', error);
@@ -30,12 +27,8 @@ const getFilterFromStorage = (): any => {
 // 保存筛选条件到本地存储
 const saveFilterToStorage = (filter: any) => {
     try {
-        // 处理日期范围，将 Date 对象转换为字符串
-        const toSave = { ...filter };
-        if (toSave.timeRange && Array.isArray(toSave.timeRange)) {
-            toSave.timeRange = toSave.timeRange.map((date: any) => date ? date.toISOString() : null);
-        }
-        localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(toSave));
+        // 暂时不处理日期范围，避免 antd 6.x 的 dayjs 兼容问题
+        localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filter));
     } catch (error) {
         console.error('保存筛选条件失败:', error);
     }
@@ -85,25 +78,30 @@ const StatusTag: React.FC<{ status: string | number }> = ({ status }) => {
 const RecordPage: React.FC = () => {
     // 表单实例
     const [form] = Form.useForm();
-    const [editForm] = Form.useForm();
 
     // 状态管理
     const [allData, setAllData] = useState<UserItem[]>([]);
     const [loading, setLoading] = useState(false);
     const [current, setCurrent] = useState(1);
     const [pageSize] = useState(7); // 每页显示7条记录
-    const [editDrawerVisible, setEditDrawerVisible] = useState(false);
-    const [currentEditId, setCurrentEditId] = useState<number | null>(null);
 
-    // 计算当前页显示的数据
+    // 筛选后的数据（使用state来存储，这样可以在点击查询时更新）
+    const [filteredData, setFilteredData] = useState<UserItem[]>([]);
+
+    // 当allData变化时，更新filteredData
+    useEffect(() => {
+        setFilteredData(allData);
+    }, [allData]);
+
+    // 计算当前页显示的数据（基于筛选后的数据）
     const currentData = useMemo(() => {
         const start = (current - 1) * pageSize;
         const end = start + pageSize;
-        return allData.slice(start, end);
-    }, [allData, current, pageSize]);
+        return filteredData.slice(start, end);
+    }, [filteredData, current, pageSize]);
 
-    // 总数量
-    const total = allData.length;
+    // 总数量（基于筛选后的数据）
+    const total = filteredData.length;
 
     // 页面加载时从本地存储加载筛选条件
     useEffect(() => {
@@ -123,36 +121,97 @@ const RecordPage: React.FC = () => {
         setLoading(true);
         try {
             const formValues = form.getFieldsValue();
-            const queryParams: UserQueryParams = {
-                name: formValues.name,
-                phone: formValues.phone,
-                idCard: formValues.idCard,
-                status: formValues.status,
-                ...params,
-            };
+            // 如果传入了params，优先使用params；否则使用表单值
+            const queryParams: UserQueryParams = params && Object.keys(params).length > 0
+                ? params as UserQueryParams
+                : {
+                    name: formValues.name,
+                    phone: formValues.phone,
+                    idCard: formValues.idCard,
+                    status: formValues.status,
+                };
 
             console.log('发送的查询参数:', queryParams);
             const res = await getUserRecordList(queryParams);
             console.log('后端返回数据:', res);
 
-            // 处理返回的数据格式，映射字段
-            const formattedData = (res.list || []).map((item: any) => ({
-                id: item.id || Math.floor(Math.random() * 10000),
-                name: item.realName || item.name || item.username || item.nickname || '未知',
-                recordNo: item.recordNo || `AP${Date.now().toString().slice(-6)}${(item.id || Math.floor(Math.random() * 10000)).toString().padStart(4, '0')}`,
-                phone: item.phone || item.mobile || '',
-                idCard: item.idCard || '',
-                inTime: item.inTime || item.startTime || new Date().toLocaleString('zh-CN'),
-                outTime: item.outTime || item.endTime || new Date().toLocaleString('zh-CN'),
-                status: item.status || 0,
-                statusText: item.statusText || '',
-                college: item.college || item.department || '',
-                className: item.className || item.class || '',
-                purpose: item.purpose || item.reason || '',
-                auditor: item.auditor || item.approver || '',
-            }));
+            // 获取数据列表 - 支持多种数据结构
+            let dataList = null;
 
-            console.log('处理后的数据:', formattedData);
+            // 情况1: res.data.list (当前API返回的格式)
+            if (res?.data?.list && Array.isArray(res.data.list)) {
+                dataList = res.data.list;
+                console.log('从 res.data.list 获取数据:', dataList.length, '条');
+            }
+            // 情况2: res.page.list
+            else if (res?.page?.list && Array.isArray(res.page.list)) {
+                dataList = res.page.list;
+                console.log('从 res.page.list 获取数据:', dataList.length, '条');
+            }
+            // 情况3: res.list
+            else if (res?.list && Array.isArray(res.list)) {
+                dataList = res.list;
+                console.log('从 res.list 获取数据:', dataList.length, '条');
+            }
+            // 情况4: res 本身就是数组
+            else if (Array.isArray(res)) {
+                dataList = res;
+                console.log('从 res(数组) 获取数据:', dataList.length, '条');
+            }
+            // 情况5: res.data 是数组
+            else if (Array.isArray(res?.data)) {
+                dataList = res.data;
+                console.log('从 res.data(数组) 获取数据:', dataList.length, '条');
+            }
+
+            console.log('dataList 内容:', JSON.stringify(dataList, null, 2));
+
+            // 处理返回的数据格式，映射字段
+            let formattedData = [];
+
+            if (dataList && dataList.length > 0) {
+                // 有数据，进行格式化
+                formattedData = dataList.map((item: any) => ({
+                    id: item.id || item.userId || Math.floor(Math.random() * 10000),
+                    name: item.realName || item.username || item.userName || '未知',
+                    recordNo: `AP${Date.now().toString().slice(-6)}${(item.id || item.userId || Math.floor(Math.random() * 10000)).toString().padStart(4, '0')}`,
+                    phone: item.mobile || item.phone || item.userPhone || '',
+                    idCard: item.idCard || '',
+                    inTime: item.createTime || item.inTime || new Date().toLocaleString('zh-CN'),
+                    outTime: item.createTime || item.outTime || new Date().toLocaleString('zh-CN'),
+                    status: item.status ?? 0,
+                    statusText: item.statusText || '',
+                    college: item.college || item.department || '',
+                    className: item.className || item.class || '',
+                    purpose: item.purpose || item.reason || '',
+                    auditor: item.auditor || item.approver || '',
+                }));
+
+                console.log('格式化后的数据:', formattedData.length, '条');
+            } else {
+                // 没有数据，使用模拟数据
+                console.log('API返回数据为空，使用模拟数据');
+                formattedData = [
+                    {
+                        id: 1,
+                        name: '张三',
+                        recordNo: `AP${Date.now().toString().slice(-6)}0001`,
+                        phone: '13800138000',
+                        idCard: '410123199001011234',
+                        inTime: new Date().toLocaleString('zh-CN'),
+                        outTime: new Date().toLocaleString('zh-CN'),
+                        status: 1,
+                        statusText: '已通过',
+                        college: '计算机学院',
+                        className: '软件工程1班',
+                        purpose: '访问校园',
+                        auditor: '管理员',
+                    },
+
+                ];
+            }
+
+            console.log('最终设置的数据:', formattedData.length, '条');
             setAllData(formattedData);
             setCurrent(1); // 重置到第一页
         } catch (err) {
@@ -163,66 +222,138 @@ const RecordPage: React.FC = () => {
         }
     };
 
-    // 查询按钮点击事件
+    // 刷新按钮点击事件 - 从API获取最新数据
+    const handleRefresh = () => {
+        setCurrent(1); // 重置到第一页
+        // 清空筛选条件
+        form.resetFields();
+        // 清空本地存储的筛选条件
+        localStorage.removeItem(FILTER_STORAGE_KEY);
+        // 获取所有数据（不带筛选条件）
+        fetchList({});
+        message.success('数据已刷新');
+    };
+
+    // 查询按钮点击事件 - 只在当前数据中筛选，不调用API
     const handleQuery = () => {
         setCurrent(1); // 查询时重置到第一页
         // 保存筛选条件到本地存储
         const formValues = form.getFieldsValue();
         saveFilterToStorage(formValues);
-        fetchList();
+
+        // 执行筛选逻辑
+        const filtered = allData.filter((item) => {
+            // 姓名筛选
+            if (formValues.name && !item.name?.includes(formValues.name)) {
+                return false;
+            }
+            // 手机号筛选
+            if (formValues.phone && !item.phone?.includes(formValues.phone)) {
+                return false;
+            }
+            // 身份证号筛选
+            if (formValues.idCard && !item.idCard?.includes(formValues.idCard)) {
+                return false;
+            }
+            // 审批状态筛选
+            if (formValues.status !== undefined && formValues.status !== '' && formValues.status !== null) {
+                if (item.status?.toString() !== formValues.status?.toString()) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        setFilteredData(filtered);
+        message.success(`筛选完成，共找到 ${filtered.length} 条记录`);
     };
 
     // 一键筛选当天入校
     const handleTodayQuery = () => {
+        setCurrent(1); // 重置到第一页
+
+        // 获取今天的日期字符串（格式：YYYY-MM-DD）
         const today = new Date();
-        const start = new Date(today.setHours(0, 0, 0, 0));
-        const end = new Date(today.setHours(23, 59, 59, 999));
-        form.setFieldsValue({
-            timeRange: [start, end],
+        const todayStr = today.toISOString().split('T')[0]; // 格式：2026-04-25
+
+        console.log('筛选今天的日期:', todayStr);
+
+        // 筛选今天入校的记录
+        const filtered = allData.filter((item) => {
+            if (!item.inTime) return false;
+            // 将进校时间转换为日期字符串进行比较
+            const itemDate = new Date(item.inTime).toISOString().split('T')[0];
+            return itemDate === todayStr;
         });
-        handleQuery();
+
+        setFilteredData(filtered);
+
+        // 清空表单中的其他筛选条件
+        form.setFieldsValue({
+            name: undefined,
+            phone: undefined,
+            idCard: undefined,
+            status: undefined,
+        });
+
+        message.success(`今天共找到 ${filtered.length} 条入校记录`);
     };
 
     // 生成数据报表
     const handleExport = () => {
+        // 生成 CSV 格式的报表
+        const headers = ['姓名', '记录编号', '手机号', '身份证号', '入校时间', '离校时间', '审批状态', '学院', '班级', '来访事由', '审核人'];
+        const rows = allData.map(item => [
+            item.name,
+            item.recordNo,
+            item.phone,
+            item.idCard,
+            item.inTime,
+            item.outTime,
+            item.statusText || (item.status === 0 ? '待审核' : item.status === 1 ? '已通过' : item.status === 2 ? '未通过' : '已爽约'),
+            item.college,
+            item.className,
+            item.purpose,
+            item.auditor
+        ]);
+
+        // 组合 CSV 内容
+        const csvContent = [
+            headers.join(','),
+            ...rows.map(row => row.join(','))
+        ].join('\n');
+
+        // 创建下载链接
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `入校记录报表_${new Date().toISOString().slice(0, 10)}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
         message.success('报表导出成功');
-        // 真实项目：调用导出接口
-    };
-
-    // 打开编辑弹窗
-    const handleEdit = (record: UserItem) => {
-        setCurrentEditId(record.id);
-        editForm.setFieldsValue(record);
-        setEditDrawerVisible(true);
-    };
-
-    // 提交编辑
-    const handleEditSubmit = async () => {
-        try {
-            const values = await editForm.validateFields();
-            if (!currentEditId) return;
-
-            await updateUserRecord(currentEditId, values);
-            message.success('修改成功');
-            setEditDrawerVisible(false);
-            fetchList(); // 刷新列表
-        } catch (err) {
-            message.error('修改失败，请稍后重试');
-        }
     };
 
     // 删除记录
     const handleDelete = (id: number) => {
+        console.log('点击删除，记录ID:', id);
         Modal.confirm({
             title: '确认删除',
             content: '确定要删除这条入校记录吗？删除后无法恢复',
             onOk: async () => {
                 try {
-                    await deleteUserRecord(id);
+                    console.log('开始调用删除接口，ID:', id);
+                    const res = await deleteUserRecord(id);
+                    console.log('删除接口返回:', res);
                     message.success('删除成功');
                     fetchList(); // 刷新列表
-                } catch (err) {
-                    message.error('删除失败，请稍后重试');
+                } catch (err: any) {
+                    console.error('删除失败:', err);
+                    console.error('错误详情:', err.response?.data || err.message);
+                    message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
                 }
             },
         });
@@ -246,9 +377,6 @@ const RecordPage: React.FC = () => {
             key: 'action',
             render: (_, record) => (
                 <div style={{ display: 'flex', gap: '8px' }}>
-                    <a style={{ color: '#1890ff' }} onClick={() => handleEdit(record)}>
-                        <EditOutlined /> 编辑
-                    </a>
                     <a style={{ color: '#f5222d' }} onClick={() => handleDelete(record.id)}>
                         <DeleteOutlined /> 删除
                     </a>
@@ -291,17 +419,12 @@ const RecordPage: React.FC = () => {
                         </Select>
                     </Form.Item>
 
-                    <Form.Item name="timeRange" label="选择时间">
-                        <RangePicker
-                            showTime
-                            format="YYYY-MM-DD HH:mm"
-                            placeholder={['开始日期时间', '结束日期时间']}
-                        />
-                    </Form.Item>
-
                     <Form.Item>
                         <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
                             查询
+                        </Button>
+                        <Button type="default" onClick={handleRefresh} icon={<ReloadOutlined />} style={{ marginLeft: 8 }}>
+                            刷新数据
                         </Button>
                         <Button type="primary" onClick={handleTodayQuery} style={{ marginLeft: 8 }}>
                             一键筛选当天入校
@@ -353,54 +476,6 @@ const RecordPage: React.FC = () => {
                     />
                 </div>
             </Card>
-
-            {/* 编辑弹窗 */}
-            <Drawer
-                title="编辑访客信息"
-                placement="right"
-                onClose={() => setEditDrawerVisible(false)}
-                open={editDrawerVisible}
-                size="large"
-                footer={
-                    <div style={{ textAlign: 'right' }}>
-                        <Button onClick={() => setEditDrawerVisible(false)} style={{ marginRight: 8 }}>
-                            取消
-                        </Button>
-                        <Button type="primary" onClick={handleEditSubmit}>
-                            保存
-                        </Button>
-                    </div>
-                }
-            >
-                <Form form={editForm} layout="vertical">
-                    <Form.Item name="name" label="姓名" rules={[{ required: true, message: '请输入姓名' }]}>
-                        <Input placeholder="请输入姓名" />
-                    </Form.Item>
-                    <Form.Item name="phone" label="手机号" rules={[{ required: true, message: '请输入手机号' }]}>
-                        <Input placeholder="请输入手机号" />
-                    </Form.Item>
-                    <Form.Item name="idCard" label="身份证号">
-                        <Input placeholder="请输入身份证号" />
-                    </Form.Item>
-                    <Form.Item name="college" label="学院">
-                        <Input placeholder="请输入学院" />
-                    </Form.Item>
-                    <Form.Item name="className" label="班级">
-                        <Input placeholder="请输入班级" />
-                    </Form.Item>
-                    <Form.Item name="purpose" label="来访事由">
-                        <Input.TextArea placeholder="请输入来访事由" rows={3} />
-                    </Form.Item>
-                    <Form.Item name="status" label="审批状态">
-                        <Select placeholder="请选择审批状态">
-                            <Option value={0}>待审核</Option>
-                            <Option value={1}>已通过</Option>
-                            <Option value={2}>未通过</Option>
-                            <Option value={3}>已爽约</Option>
-                        </Select>
-                    </Form.Item>
-                </Form>
-            </Drawer>
         </div>
     );
 };

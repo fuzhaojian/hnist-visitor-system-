@@ -1,4 +1,4 @@
-import request from '@/utils/request';
+import request from '../utils/request';
 
 export interface UserQueryParams {
   name?: string;
@@ -35,7 +35,7 @@ export interface UserItem {
 
 export const getUserRecordList = (params: UserQueryParams) => {
   return request({
-    url: '/admin/user/list',
+    url: '/admin/application/list',
     method: 'GET',
     params,
   });
@@ -43,11 +43,8 @@ export const getUserRecordList = (params: UserQueryParams) => {
 
 export const deleteUserRecord = (id: number) => {
   return request({
-    url: `/admin/user/delete`,
+    url: `/admin/application/delete/${id}`,
     method: 'DELETE',
-    params: {
-      id,
-    },
   });
 };
 
