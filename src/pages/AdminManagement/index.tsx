@@ -11,7 +11,7 @@ const AdminManagement: React.FC = () => {
   const renderPageContent = () => {
     switch (currentPage) {
       case 'home':
-        return <HomePage onPageChange={setCurrentPage} />;
+        return <HomePage />;
       case 'query-record':
         return <RecordPage />;
       case 'account-list':
@@ -50,7 +50,7 @@ const AdminManagement: React.FC = () => {
           </div>
         );
       default:
-        return <HomePage onPageChange={setCurrentPage} />;
+        return <HomePage />;
     }
   };
 

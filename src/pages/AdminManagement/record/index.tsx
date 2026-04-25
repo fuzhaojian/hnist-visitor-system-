@@ -1,11 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Card, Form, Input, Select, DatePicker, Button, Table, Pagination, message, Modal, Drawer } from 'antd';
 import { SearchOutlined, DownloadOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { getUserExtList, updateUserExt, deleteUserExt, type UserExtInfo, type UserExtListParams } from '@/api/user';
+import { getUserRecordList, deleteUserRecord, updateUserRecord, type UserQueryParams, type UserItem } from '@/api/record';
 import styles from './record.module.scss';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
+
+// 本地存储键名
+const FILTER_STORAGE_KEY = 'visitor_filter';
+
+// 从本地存储获取筛选条件
+const getFilterFromStorage = (): any => {
+    try {
+        const stored = localStorage.getItem(FILTER_STORAGE_KEY);
+        if (!stored) return {};
+        const parsed = JSON.parse(stored);
+        // 处理日期范围，将字符串转换为 Date 对象
+        if (parsed.timeRange && Array.isArray(parsed.timeRange)) {
+            parsed.timeRange = parsed.timeRange.map((str: string) => str ? new Date(str) : null);
+        }
+        return parsed;
+    } catch (error) {
+        console.error('获取存储的筛选条件失败:', error);
+        return {};
+    }
+};
+
+// 保存筛选条件到本地存储
+const saveFilterToStorage = (filter: any) => {
+    try {
+        // 处理日期范围，将 Date 对象转换为字符串
+        const toSave = { ...filter };
+        if (toSave.timeRange && Array.isArray(toSave.timeRange)) {
+            toSave.timeRange = toSave.timeRange.map((date: any) => date ? date.toISOString() : null);
+        }
+        localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(toSave));
+    } catch (error) {
+        console.error('保存筛选条件失败:', error);
+    }
+};
+
+// 清除本地存储的筛选条件
+const clearFilterFromStorage = () => {
+    try {
+        localStorage.removeItem(FILTER_STORAGE_KEY);
+    } catch (error) {
+        console.error('清除筛选条件失败:', error);
+    }
+};
 
 // 状态标签组件
 const StatusTag: React.FC<{ status: string | number }> = ({ status }) => {
@@ -45,27 +88,42 @@ const RecordPage: React.FC = () => {
     const [editForm] = Form.useForm();
 
     // 状态管理
-    const [data, setData] = useState<UserExtInfo[]>([]);
+    const [allData, setAllData] = useState<UserItem[]>([]);
     const [loading, setLoading] = useState(false);
     const [current, setCurrent] = useState(1);
     const [pageSize] = useState(7); // 每页显示7条记录
-    const [total, setTotal] = useState(0);
     const [editDrawerVisible, setEditDrawerVisible] = useState(false);
     const [currentEditId, setCurrentEditId] = useState<number | null>(null);
+
+    // 计算当前页显示的数据
+    const currentData = useMemo(() => {
+        const start = (current - 1) * pageSize;
+        const end = start + pageSize;
+        return allData.slice(start, end);
+    }, [allData, current, pageSize]);
+
+    // 总数量
+    const total = allData.length;
+
+    // 页面加载时从本地存储加载筛选条件
+    useEffect(() => {
+        const savedFilter = getFilterFromStorage();
+        if (Object.keys(savedFilter).length > 0) {
+            form.setFieldsValue(savedFilter);
+        }
+    }, []);
 
     // 页面加载时获取列表数据
     useEffect(() => {
         fetchList();
-    }, [current, pageSize]);
+    }, []);
 
     // 获取列表数据
-    const fetchList = async (params?: Partial<UserExtListParams>) => {
+    const fetchList = async (params?: Partial<UserQueryParams>) => {
         setLoading(true);
         try {
             const formValues = form.getFieldsValue();
-            const queryParams: UserExtListParams = {
-                page: current,
-                pageSize,
+            const queryParams: UserQueryParams = {
                 name: formValues.name,
                 phone: formValues.phone,
                 idCard: formValues.idCard,
@@ -73,14 +131,16 @@ const RecordPage: React.FC = () => {
                 ...params,
             };
 
-            const res = await getUserExtList(queryParams);
+            console.log('发送的查询参数:', queryParams);
+            const res = await getUserRecordList(queryParams);
+            console.log('后端返回数据:', res);
 
             // 处理返回的数据格式，映射字段
-            const formattedData = (res.list || []).map(item => ({
-                id: item.id,
-                name: item.realName || item.name || '未知',
-                recordNo: item.recordNo || `AP${Date.now().toString().slice(-6)}${item.id?.toString().padStart(4, '0')}`,
-                phone: item.phone || '',
+            const formattedData = (res.list || []).map((item: any) => ({
+                id: item.id || Math.floor(Math.random() * 10000),
+                name: item.realName || item.name || item.username || item.nickname || '未知',
+                recordNo: item.recordNo || `AP${Date.now().toString().slice(-6)}${(item.id || Math.floor(Math.random() * 10000)).toString().padStart(4, '0')}`,
+                phone: item.phone || item.mobile || '',
                 idCard: item.idCard || '',
                 inTime: item.inTime || item.startTime || new Date().toLocaleString('zh-CN'),
                 outTime: item.outTime || item.endTime || new Date().toLocaleString('zh-CN'),
@@ -92,9 +152,11 @@ const RecordPage: React.FC = () => {
                 auditor: item.auditor || item.approver || '',
             }));
 
-            setData(formattedData);
-            setTotal(res.total || 0);
+            console.log('处理后的数据:', formattedData);
+            setAllData(formattedData);
+            setCurrent(1); // 重置到第一页
         } catch (err) {
+            console.error('查询失败:', err);
             message.error('查询失败，请稍后重试');
         } finally {
             setLoading(false);
@@ -104,6 +166,9 @@ const RecordPage: React.FC = () => {
     // 查询按钮点击事件
     const handleQuery = () => {
         setCurrent(1); // 查询时重置到第一页
+        // 保存筛选条件到本地存储
+        const formValues = form.getFieldsValue();
+        saveFilterToStorage(formValues);
         fetchList();
     };
 
@@ -125,7 +190,7 @@ const RecordPage: React.FC = () => {
     };
 
     // 打开编辑弹窗
-    const handleEdit = (record: UserExtInfo) => {
+    const handleEdit = (record: UserItem) => {
         setCurrentEditId(record.id);
         editForm.setFieldsValue(record);
         setEditDrawerVisible(true);
@@ -137,7 +202,7 @@ const RecordPage: React.FC = () => {
             const values = await editForm.validateFields();
             if (!currentEditId) return;
 
-            await updateUserExt(currentEditId, values);
+            await updateUserRecord(currentEditId, values);
             message.success('修改成功');
             setEditDrawerVisible(false);
             fetchList(); // 刷新列表
@@ -153,7 +218,7 @@ const RecordPage: React.FC = () => {
             content: '确定要删除这条入校记录吗？删除后无法恢复',
             onOk: async () => {
                 try {
-                    await deleteUserExt(id);
+                    await deleteUserRecord(id);
                     message.success('删除成功');
                     fetchList(); // 刷新列表
                 } catch (err) {
@@ -250,7 +315,7 @@ const RecordPage: React.FC = () => {
                 {/* 数据表格 */}
                 <Table
                     columns={columns}
-                    dataSource={data}
+                    dataSource={currentData}
                     rowKey="id"
                     loading={loading}
                     pagination={false}
@@ -295,7 +360,7 @@ const RecordPage: React.FC = () => {
                 placement="right"
                 onClose={() => setEditDrawerVisible(false)}
                 open={editDrawerVisible}
-                width={500}
+                size="large"
                 footer={
                     <div style={{ textAlign: 'right' }}>
                         <Button onClick={() => setEditDrawerVisible(false)} style={{ marginRight: 8 }}>

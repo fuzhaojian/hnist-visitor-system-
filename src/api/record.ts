@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 
-export interface RecordQueryParams {
+export interface UserQueryParams {
   name?: string;
   phone?: string;
   idCard?: string;
@@ -11,14 +11,20 @@ export interface RecordQueryParams {
   pageSize?: number;
 }
 
-export interface RecordItem {
+export interface UserItem {
   id: number;
   name: string;
   recordNo: string;
   phone: string;
+  idCard?: string;
   inTime: string;
   outTime: string;
-  status: string;
+  status: string | number;
+  statusText?: string;
+  college?: string;
+  className?: string;
+  purpose?: string;
+  auditor?: string;
   detail?: {
     college?: string;
     className?: string;
@@ -27,24 +33,38 @@ export interface RecordItem {
   };
 }
 
-export const getRecordList = (params: RecordQueryParams) => {
+export const getUserRecordList = (params: UserQueryParams) => {
   return request({
-    url: '/admin/record/list/',
+    url: '/admin/user/list',
     method: 'GET',
     params,
   });
 };
 
-export const deleteRecord = (id: number) => {
+export const deleteUserRecord = (id: number) => {
   return request({
-    url: `/admin/record/delete/${id}/`,
+    url: `/admin/user/delete`,
     method: 'DELETE',
+    params: {
+      id,
+    },
   });
 };
 
-export const exportRecord = (params: RecordQueryParams) => {
+export const updateUserRecord = (id: number, data: any) => {
   return request({
-    url: '/admin/record/export/',
+    url: `/admin/user/update`,
+    method: 'PUT',
+    data: {
+      id,
+      ...data,
+    },
+  });
+};
+
+export const exportUserRecord = (params: UserQueryParams) => {
+  return request({
+    url: '/admin/user/export/',
     method: 'GET',
     params,
     responseType: 'blob',

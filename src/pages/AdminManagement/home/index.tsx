@@ -5,11 +5,7 @@ import campus1 from '@/assets/images/OIP-C.we.jpg';
 import campus2 from '@/assets/images/OIP-C.web.jpg';
 import campus3 from '@/assets/images/OIP-C.jpg';
 
-interface HomePageProps {
-    onPageChange: (page: string) => void;
-}
-
-const HomePage: React.FC<HomePageProps> = () => {
+const HomePage: React.FC = () => {
     return (
         <div>
             <Carousel autoplay className={styles.carousel}>
