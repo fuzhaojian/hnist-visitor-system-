@@ -3,13 +3,12 @@ import { message, Button, Form, Input, Card, Spin, theme } from 'antd'
 import { UserOutlined, LockOutlined, SafetyCertificateOutlined, CloudServerOutlined, SkinOutlined, AppstoreOutlined, RightOutlined } from '@ant-design/icons'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { preLogin, loginPlatform, getPlatforms, switchPlatform } from '@/api/modules/platform'
+import { preLogin,getPlatforms, switchPlatform } from '@/api/modules/platform'
 import { useUserStore, useAppStore } from '@/stores'
 import { useShallow } from 'zustand/react/shallow'
 import { setUserInfo, removeUserInfo } from '@/utils/storage'
 import { broadcastAuthEvent } from '@/utils/authChannel'
 import { LanguageSwitch } from '@/components/layout/HeaderActions/LanguageSwitch'
-import { SliderCaptcha } from './components'
 import type { Platform } from '@/types'
 
 type Step = 'login' | 'selectPlatform'
@@ -17,21 +16,13 @@ type Step = 'login' | 'selectPlatform'
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const {
-    token,
-    setToken: setGlobalToken,
-    setUserInfo: setGlobalUserInfo,
-    setSaasName,
-    setPermissions,
-    logout: storeLogout,
-  } = useUserStore()
+
   const { setSystemName, removeAllTabs } = useAppStore(useShallow((s) => ({ setSystemName: s.setSystemName, removeAllTabs: s.removeAllTabs })))
   const { token: themeToken } = theme.useToken()
   const { t } = useTranslation('login')
 
   const [tempToken, setTempToken] = useState('')
   const [platformLoading, setPlatformLoading] = useState<number | null>(null)
-  const [captchaVerified, setCaptchaVerified] = useState(false)
   const [loginLoading, setLoginLoading] = useState(false)
   const [exiting, setExiting] = useState(false)
 
@@ -46,32 +37,25 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (values: { username: string; password: string }) => {
     setLoginLoading(true)
     try {
-      const { tempToken: token, platforms: list } = await preLogin(values)
+      const { token } = await preLogin(values)
+      debugger
       setTempToken(token)
-      // 直接登录（只有一个平台）
-      setPlatformLoading(list[0].id)
-      const result = await loginPlatform({ tempToken: token, platformId: list[0].id })
-      console.log('[Login] API response:', result) // 调试日志
-      setGlobalToken(result.token)
-      setSaasName(result.saasName)
-      setPermissions(result.permissions)
-      setUserInfo(result.userInfo)
-      setGlobalUserInfo(result.userInfo)
+     
       removeAllTabs()
       
-      const userRoles = result.userInfo?.roles || []
-      const isViewer = userRoles.includes('普通用户')
+      // const isViewer = userRoles.includes('普通用户')
 
-      if (!isViewer) {
-        message.success(`${t('entered')}${list[0].name}`)
-      }
-      setSystemName(list[0].name)
+      // if (!isViewer) {
+      //   message.success(`${t('entered')}${list[0].name}`)
+      // }
+      // setSystemName(list[0].name)
       
-      let redirectPath = list[0].path
+      let redirectPath = '/'
       
-      if (isViewer) {
-        redirectPath = '/user'
-      }
+      
+      // if (isViewer) {
+      //   redirectPath = '/user'
+      // }
       
       navigateWithTransition(redirectPath)
       setPlatformLoading(null)
@@ -116,15 +100,12 @@ export const LoginPage: React.FC = () => {
             placeholder={t('passwordPlaceholder')}
           />
         </Form.Item>
-        <Form.Item style={{ marginBottom: 28 }}>
-          <SliderCaptcha onVerified={() => setCaptchaVerified(true)} />
-        </Form.Item>
+  
         <Form.Item style={{ marginBottom: 16 }}>
           <Button
             type="primary"
             htmlType="submit"
             block
-            disabled={!captchaVerified}
             loading={loginLoading}
             className="login-submit-btn"
             style={{

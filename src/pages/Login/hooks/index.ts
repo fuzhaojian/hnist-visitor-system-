@@ -1,1 +1,0 @@
-export { useSliderCaptcha } from './useSliderCaptcha'

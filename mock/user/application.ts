@@ -6,7 +6,7 @@ export default [
   {
     url: '/api/application/submit',
     method: 'post',
-    response: ({ body }) => {
+    response: ({ body }: { body: any }) => {
       const application = {
         id: Date.now().toString(),
         ...body,

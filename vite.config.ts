@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3005,
       proxy: {
-        '/renren-fast': {
+        '/api': {
           target: 'http://127.0.0.1:4523/m1/8117951-7875049-default',
           changeOrigin: true,
         },
