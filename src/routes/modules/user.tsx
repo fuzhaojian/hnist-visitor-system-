@@ -1,13 +1,13 @@
-import { lazy } from 'react'
-import { UserOutlined, HomeOutlined, ShoppingCartOutlined, StarOutlined, SettingOutlined } from '@ant-design/icons'
-import i18n from '@/locales'
-import type { AppRouteConfig } from '@/config/routes/types'
-import { generateRoutes } from '@/config/routes/types'
 import type { RouteObject } from 'react-router-dom'
+import { generateRoutes } from '@/config/routes/types'
+import type { AppRouteConfig } from '@/config/routes/types'
+import { lazy } from 'react'
+import { UserOutlined, HomeOutlined, FormOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import i18n from '@/locales'
 
 const UserDashboard = lazy(() => import('@/pages/User/Dashboard'))
-const UserOrders = lazy(() => import('@/pages/User/Orders'))
-const UserFavorites = lazy(() => import('@/pages/User/Favorites'))
+const UserApply = lazy(() => import('@/pages/User/Apply'))
+const UserMyApplications = lazy(() => import('@/pages/User/MyApplications'))
 const UserProfile = lazy(() => import('@/pages/User/Profile'))
 
 const userRouteConfig: AppRouteConfig[] = [
@@ -19,17 +19,17 @@ const userRouteConfig: AppRouteConfig[] = [
     permission: 'user',
   },
   {
-    path: 'orders',
-    component: UserOrders,
-    name: i18n.t('user:orders'),
-    icon: <ShoppingCartOutlined />,
+    path: 'apply',
+    component: UserApply,
+    name: i18n.t('user:apply'),
+    icon: <FormOutlined />,
     permission: 'user',
   },
   {
-    path: 'favorites',
-    component: UserFavorites,
-    name: i18n.t('user:favorites'),
-    icon: <StarOutlined />,
+    path: 'my-applications',
+    component: UserMyApplications,
+    name: i18n.t('user:myApplications'),
+    icon: <UnorderedListOutlined />,
     permission: 'user',
   },
   {

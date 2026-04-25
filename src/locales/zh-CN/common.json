@@ -125,26 +125,36 @@
   "refreshNow": "立即刷新",
   "total": "合计",
   "user": {
-    "systemName": "用户中心",
+    "systemName": "学校访客中心",
     "home": "首页",
+    "apply": "申请预约",
+    "myApplications": "我的申请",
+    "profile": "个人账号",
     "welcome": "欢迎回来，{{name}}！",
     "lastLogin": "上次登录：{{time}}",
-    "profile": "个人资料",
-    "orders": "我的订单",
-    "orderCount": "订单总数",
-    "favorites": "收藏商品",
-    "points": "我的积分",
-    "coupons": "优惠券",
-    "recentOrders": "最近订单",
-    "recommendations": "推荐商品",
-    "orderStatus": {
-      "processing": "处理中",
-      "completed": "已完成",
-      "cancelled": "已取消"
+    "applicationCount": "申请总数",
+    "approvedCount": "已通过",
+    "pendingCount": "待审核",
+    "rejectedCount": "已拒绝",
+    "recentApplications": "最近申请",
+    "applyNow": "立即申请",
+    "applicationStatus": {
+      "pending": "待审核",
+      "approved": "已通过",
+      "rejected": "已拒绝"
     },
+    "visitorInfo": "访客信息",
+    "visitInfo": "访问信息",
+    "purpose": "访问目的",
+    "date": "访问日期",
+    "time": "访问时间",
+    "idType": "证件类型",
+    "idNumber": "证件号码",
+    "phone": "联系电话",
+    "email": "邮箱地址",
+    "reason": "访问原因",
+    "submit": "提交申请",
     "view": "查看",
-    "pay": "支付",
-    "productName": "商品 {{id}}",
-    "soldCount": "已售 {{count}} 件"
+    "cancel": "取消"
   }
 }

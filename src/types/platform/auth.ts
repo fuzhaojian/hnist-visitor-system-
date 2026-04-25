@@ -22,5 +22,8 @@ export interface LoginResult {
     username: string
     nickname: string
     avatar?: string
+    roles?: string[]
+    phone?: string
+    email?: string
   }
 }

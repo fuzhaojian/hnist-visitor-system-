@@ -58,15 +58,18 @@ export const LoginPage: React.FC = () => {
       setUserInfo(result.userInfo)
       setGlobalUserInfo(result.userInfo)
       removeAllTabs()
-      message.success(`${t('entered')}${list[0].name}`)
+      
+      const userRoles = result.userInfo?.roles || []
+      const isViewer = userRoles.includes('普通用户')
+
+      if (!isViewer) {
+        message.success(`${t('entered')}${list[0].name}`)
+      }
       setSystemName(list[0].name)
       
-      // 根据用户角色跳转不同页面
-      const userRoles = result.userInfo?.roles || []
       let redirectPath = list[0].path
       
-      // 检查是否为普通用户角色
-      if (userRoles.includes('普通用户')) {
+      if (isViewer) {
         redirectPath = '/user'
       }
       
