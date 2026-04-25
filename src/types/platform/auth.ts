@@ -8,9 +8,15 @@ export interface LoginParams {
 
 // 第一阶段登录：返回临时 token + 可选平台列表
 export interface PreLoginResult {
-  tempToken: string
-  platforms: Platform[]
+    identityType: string;
+    realName: string;
+    refreshToken: string;
+    token: string;
+    userId: number;
+    username: string;
+    [property: string]: any;
 }
+
 
 // 第二阶段登录：选择平台后返回正式 token + 用户信息
 export interface LoginResult {
@@ -22,5 +28,8 @@ export interface LoginResult {
     username: string
     nickname: string
     avatar?: string
+    roles?: string[]
+    phone?: string
+    email?: string
   }
 }

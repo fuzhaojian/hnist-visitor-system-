@@ -4,7 +4,7 @@ import { useUserStore } from '@/stores/useUserStore'
 import { getToken } from '@/utils/storage'
 import { routes } from './routes'
 
-const WHITE_LIST = ['/login', '/403', '/404']
+const WHITE_LIST = ['/login', '/403', '/404', '/user']
 
 type RouteHandle = { permission?: string }
 
@@ -21,12 +21,11 @@ const getRequiredPermission = (pathname: string): string | undefined => {
 }
 
 export const Guard = memo(function Guard({ children }: { children: React.ReactNode }) {
-  const { permissions, _hasHydrated, permissionsLoaded } = useUserStore()
+  const { permissions, userInfo, _hasHydrated, permissionsLoaded } = useUserStore()
   const token = getToken()
   const location = useLocation()
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/'
 
-  // 等待 Zustand persist 从 localStorage 恢复完成
   if (!_hasHydrated) {
     return null
   }
@@ -36,16 +35,23 @@ export const Guard = memo(function Guard({ children }: { children: React.ReactNo
   }
 
   if (token && normalizedPath === '/login') {
-    return <Navigate to="/" replace />
+    const userRoles = userInfo?.roles || []
+    const redirectPath = userRoles.includes('普通用户') ? '/user' : '/'
+    return <Navigate to={redirectPath} replace />
   }
 
-  // token 存在但权限尚未从后端加载，等待中（避免放行未授权访问）
-  if (token && !permissionsLoaded && !WHITE_LIST.includes(normalizedPath)) {
+  if (token && !permissionsLoaded && !WHITE_LIST.includes(normalizedPath) && !normalizedPath.startsWith('/user')) {
     return null
   }
 
-  // permissions 为空数组表示完全访问（后端未配置权限或全局管理员）
-  if (token && permissions.length > 0 && !WHITE_LIST.includes(normalizedPath)) {
+  const userRoles = userInfo?.roles || []
+  const isViewer = userRoles.includes('普通用户')
+
+  if (token && isViewer && !normalizedPath.startsWith('/user') && normalizedPath !== '/login') {
+    return <Navigate to="/user" replace />
+  }
+
+  if (token && permissions.length > 0 && !normalizedPath.startsWith('/user')) {
     const requiredPermission = getRequiredPermission(normalizedPath)
     if (requiredPermission && !permissions.includes(requiredPermission)) {
       return <Navigate to="/403" replace />

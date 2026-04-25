@@ -37,6 +37,7 @@ export const useUserStore = create<UserState>()(
         token: state.token,
         saasName: state.saasName,
         permissions: state.permissions,
+        userInfo: state.userInfo,
       }),
       onRehydrateStorage: () => (state) => {
         // 无论恢复成功还是失败，都标记水合完成，避免 Guard 永久空白

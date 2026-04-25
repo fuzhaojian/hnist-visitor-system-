@@ -55,7 +55,8 @@ const buildLoginPayload = (user: StoreUser, platformId: number, token: string) =
 
 const getAuthorizationToken = (headers?: Record<string, string>) => {
   if (!headers) return ''
-  return headers.Authorization || headers.authorization || ''
+  // 支持多种 token header，兼容性更好
+  return headers.token || headers.Token || headers.Authorization || headers.authorization || ''
 }
 
 export const getSessionByAuth = (headers?: Record<string, string>) => {

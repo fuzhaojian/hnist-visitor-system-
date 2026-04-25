@@ -1,7 +1,7 @@
-import { memo } from 'react'
-import { Layout, Menu, Button, Avatar, Dropdown, Space, Badge } from 'antd'
-import { UserOutlined, HomeOutlined, SettingOutlined, ShoppingCartOutlined, StarOutlined, LogoutOutlined } from '@ant-design/icons'
-import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { memo, useMemo } from 'react'
+import { Layout, Menu, Avatar, Dropdown } from 'antd'
+import { UserOutlined, HomeOutlined, FormOutlined, UnorderedListOutlined, LogoutOutlined } from '@ant-design/icons'
+import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useUserStore, useAppStore } from '@/stores'
 import { useTranslation } from 'react-i18next'
 
@@ -9,32 +9,40 @@ const { Header, Content, Sider } = Layout
 
 const UserLayout = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const { userInfo, logout } = useUserStore()
   const { setSystemName } = useAppStore()
   const { t } = useTranslation('common')
 
   const menuItems = [
     {
-      key: 'home',
+      key: '/user',
       icon: <HomeOutlined />,
-      label: <Link to="/user">{t('user:home')}</Link>,
+      label: <Link to="/user">首页</Link>,
     },
     {
-      key: 'orders',
-      icon: <ShoppingCartOutlined />,
-      label: <Link to="/user/orders">{t('user:orders')}</Link>,
+      key: '/user/apply',
+      icon: <FormOutlined />,
+      label: <Link to="/user/apply">申请预约</Link>,
     },
     {
-      key: 'favorites',
-      icon: <StarOutlined />,
-      label: <Link to="/user/favorites">{t('user:favorites')}</Link>,
+      key: '/user/my-applications',
+      icon: <UnorderedListOutlined />,
+      label: <Link to="/user/my-applications">我的申请</Link>,
     },
     {
-      key: 'profile',
+      key: '/user/profile',
       icon: <UserOutlined />,
-      label: <Link to="/user/profile">{t('user:profile')}</Link>,
+      label: <Link to="/user/profile">个人账号</Link>,
     },
   ]
+
+  const selectedKey = useMemo(() => {
+    if (location.pathname === '/user/apply') return '/user/apply'
+    if (location.pathname === '/user/my-applications') return '/user/my-applications'
+    if (location.pathname === '/user/profile') return '/user/profile'
+    return '/user'
+  }, [location.pathname])
 
   const handleLogout = () => {
     logout()
@@ -58,16 +66,8 @@ const UserLayout = () => {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fff', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <div style={{ fontSize: 20, fontWeight: 'bold', marginRight: 48, color: '#1890ff' }}>
-            {t('user:systemName')}
-          </div>
-        </div>
+      <Header style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', background: '#fff', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)', paddingRight: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Badge count={5} showZero>
-            <Button type="text" icon={<ShoppingCartOutlined />} />
-          </Badge>
           <Dropdown menu={{ items: userMenu }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
               <Avatar size="small" icon={<UserOutlined />} />
@@ -82,7 +82,7 @@ const UserLayout = () => {
             mode="inline"
             items={menuItems}
             style={{ height: '100%', borderRight: 0 }}
-            defaultSelectedKeys={['home']}
+            selectedKeys={[selectedKey]}
           />
         </Sider>
         <Content style={{ padding: 24, background: '#f0f2f5' }}>

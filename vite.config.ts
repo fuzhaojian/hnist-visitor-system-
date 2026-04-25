@@ -30,7 +30,6 @@ export default defineConfig(({ mode }) => {
   const appVersion = `${pkg.version}-${Date.now()}`
 
   return {
-    // demo 模式部署到 GitHub Pages 根路径
     base: env.VITE_BASE_PATH || '/',
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
@@ -49,11 +48,10 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      port: 3000,
-      open: true,
+      port: 3005,
       proxy: {
-        '/admin': {
-          target: 'http://localhost:8080',
+        '/api': {
+          target: 'http://127.0.0.1:4523/m1/8117951-7875049-default',
           changeOrigin: true,
         },
       },
