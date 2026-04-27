@@ -3,7 +3,7 @@ import request from '../utils/request';
 export interface UserQueryParams {
   name?: string;
   phone?: string;
-  idCard?: string;
+  recordNo?: string;
   status?: string;
   startTime?: string;
   endTime?: string;
@@ -16,7 +16,6 @@ export interface UserItem {
   name: string;
   recordNo: string;
   phone: string;
-  idCard?: string;
   inTime: string;
   outTime: string;
   status: string | number;

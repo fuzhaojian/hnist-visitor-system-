@@ -184,7 +184,6 @@ const RecordPage: React.FC = () => {
                     name: item.realName || item.username || item.userName || '未知',
                     recordNo: `AP${Date.now().toString().slice(-6)}${(item.id || item.userId || Math.floor(Math.random() * 10000)).toString().padStart(4, '0')}`,
                     phone: item.mobile || item.phone || item.userPhone || '',
-                    idCard: item.idCard || '',
                     inTime: item.createTime || item.inTime || new Date().toLocaleString('zh-CN'),
                     outTime: item.createTime || item.outTime || new Date().toLocaleString('zh-CN'),
                     status: item.status ?? 0,
@@ -205,7 +204,6 @@ const RecordPage: React.FC = () => {
                         name: '张三',
                         recordNo: `AP${Date.now().toString().slice(-6)}0001`,
                         phone: '13800138000',
-                        idCard: '410123199001011234',
                         inTime: new Date().toLocaleString('zh-CN'),
                         outTime: new Date().toLocaleString('zh-CN'),
                         status: 1,
@@ -259,8 +257,8 @@ const RecordPage: React.FC = () => {
             if (formValues.phone && !item.phone?.includes(formValues.phone)) {
                 return false;
             }
-            // 身份证号筛选
-            if (formValues.idCard && !item.idCard?.includes(formValues.idCard)) {
+            // 记录编号筛选
+            if (formValues.recordNo && !item.recordNo?.includes(formValues.recordNo)) {
                 return false;
             }
             // 审批状态筛选
@@ -300,7 +298,7 @@ const RecordPage: React.FC = () => {
         form.setFieldsValue({
             name: undefined,
             phone: undefined,
-            idCard: undefined,
+            recordNo: undefined,
             status: undefined,
         });
 
@@ -310,12 +308,11 @@ const RecordPage: React.FC = () => {
     // 生成数据报表
     const handleExport = () => {
         // 生成 CSV 格式的报表
-        const headers = ['姓名', '记录编号', '手机号', '身份证号', '入校时间', '离校时间', '审批状态', '学院', '班级', '来访事由', '审核人'];
+        const headers = ['姓名', '记录编号', '手机号', '入校时间', '离校时间', '审批状态', '学院', '班级', '来访事由', '审核人'];
         const rows = allData.map(item => [
             item.name,
             item.recordNo,
             item.phone,
-            item.idCard,
             item.inTime,
             item.outTime,
             item.statusText || (item.status === 0 ? '待审核' : item.status === 1 ? '已通过' : item.status === 2 ? '未通过' : '已爽约'),
@@ -425,8 +422,8 @@ const RecordPage: React.FC = () => {
                         <Input placeholder="手机号" />
                     </Form.Item>
 
-                    <Form.Item name="idCard" label="身份证号">
-                        <Input placeholder="身份证号" />
+                    <Form.Item name="recordNo" label="记录编号">
+                        <Input placeholder="记录编号" />
                     </Form.Item>
 
                     <Form.Item name="status" label="审批状态">
