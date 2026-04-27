@@ -71,3 +71,4 @@ export default defineConfig([
   },
 ])
 ```
+项目已迁移到纯英文路径 D:\projects\ky-visitor-system
