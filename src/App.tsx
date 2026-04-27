@@ -1,9 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AdminLayout from './layouts/AdminLayout';
-import HomePage from './pages/AdminManagement/home';
-import RecordPage from './pages/AdminManagement/record';
-import TimeManagementPage from './pages/AdminManagement/time-management';
+import HomePage from './pages/home';
+import RecordPage from './pages/record';
+import TimeManagementPage from './pages/time-management';
 
 // 占位页面组件
 const PlaceholderPage: React.FC<{ title: string }> = ({ title }) => (
