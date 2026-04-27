@@ -1,67 +1,7 @@
-import React, { useState } from 'react';
-import HomePage from './home/index';
-import RecordPage from './record/index';
-import TimeManagementPage from './time-management';
-import AdminLayout from '@/layouts/AdminLayout';
+// 此文件现在仅作为页面组件的导出入口
+// 左侧栏菜单已移至 AdminLayout 中管理
+// 路由配置在 App.tsx 中
 
-type PageType = 'home' | 'account-list' | 'account-add' | 'account-password' | 'query-record' | 'settings' | 'approval' | 'time-management';
-
-const AdminManagement: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState<PageType>('home');
-
-  const renderPageContent = () => {
-    switch (currentPage) {
-      case 'home':
-        return <HomePage />;
-      case 'query-record':
-        return <RecordPage />;
-      case 'account-list':
-        return (
-          <div style={{ padding: '20px' }}>
-            <h2>账号列表</h2>
-            <p>页面开发中...</p>
-          </div>
-        );
-      case 'account-add':
-        return (
-          <div style={{ padding: '20px' }}>
-            <h2>添加管理员账号</h2>
-            <p>页面开发中...</p>
-          </div>
-        );
-      case 'account-password':
-        return (
-          <div style={{ padding: '20px' }}>
-            <h2>修改管理员密码</h2>
-            <p>页面开发中...</p>
-          </div>
-        );
-      case 'settings':
-        return (
-          <div style={{ padding: '20px' }}>
-            <h2>系统设置</h2>
-            <p>页面开发中...</p>
-          </div>
-        );
-      case 'approval':
-        return (
-          <div style={{ padding: '20px' }}>
-            <h2>审批申请</h2>
-            <p>页面开发中...</p>
-          </div>
-        );
-      case 'time-management':
-        return <TimeManagementPage />;
-      default:
-        return <HomePage />;
-    }
-  };
-
-  return (
-    <AdminLayout onPageChange={setCurrentPage}>
-      {renderPageContent()}
-    </AdminLayout>
-  );
-};
-
-export default AdminManagement;
+export { default as HomePage } from './home';
+export { default as RecordPage } from './record';
+export { default as TimeManagementPage } from './time-management';

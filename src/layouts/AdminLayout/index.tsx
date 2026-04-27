@@ -8,24 +8,30 @@ import {
     LogoutOutlined,
     HomeOutlined
 } from '@ant-design/icons';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import styles from './AdminLayout.module.scss';
 import logo from '@/assets/hero.png';
 
 const { Header, Sider, Content } = Layout;
 
-interface SystemLayoutProps {
-    children: React.ReactNode;
-    onPageChange: (page: string) => void;
-}
-
-const AdminLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) => {
+const AdminLayout: React.FC = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
     const [collapsed, setCollapsed] = useState(false);
-    const [currentSelectedKey, setCurrentSelectedKey] = useState('home');
     const [userInfo] = useState({
         username: 'admin',
         nickname: '管理员',
         avatar: '',
     });
+
+    // 获取当前选中的菜单 key
+    const getSelectedKey = () => {
+        const path = location.pathname;
+        if (path === '/home' || path === '/') return 'home';
+        // 从路径中提取 key，例如 /account-list -> account-list
+        const key = path.replace('/', '');
+        return key || 'home';
+    };
 
     const handleLogout = () => {
         localStorage.removeItem('token');
@@ -42,7 +48,7 @@ const AdminLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) =>
         },
     ];
 
-    // 侧边栏菜单
+    // 侧边栏菜单配置
     const menuItems = [
         {
             key: 'home',
@@ -80,10 +86,13 @@ const AdminLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) =>
         },
     ];
 
-    // 菜单点击处理
+    // 菜单点击处理 - 使用路由导航
     const handleMenuClick = (e: { key: string }) => {
-        setCurrentSelectedKey(e.key);
-        onPageChange(e.key);
+        if (e.key === 'home') {
+            navigate('/home');
+        } else {
+            navigate(`/${e.key}`);
+        }
     };
 
     return (
@@ -128,7 +137,7 @@ const AdminLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) =>
                 >
                     <Menu
                         mode="inline"
-                        selectedKeys={[currentSelectedKey]}
+                        selectedKeys={[getSelectedKey()]}
                         defaultOpenKeys={['query']}
                         className={styles.menu}
                         items={menuItems}
@@ -137,9 +146,9 @@ const AdminLayout: React.FC<SystemLayoutProps> = ({ children, onPageChange }) =>
                     />
                 </Sider>
 
-                {/* 主内容区 */}
+                {/* 主内容区 - 使用 Outlet 渲染子路由 */}
                 <Content className={styles.content}>
-                    {children}
+                    <Outlet />
                 </Content>
             </Layout>
         </Layout>
