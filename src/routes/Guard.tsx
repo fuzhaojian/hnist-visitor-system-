@@ -67,6 +67,10 @@ export const Guard = memo(function Guard({
     return <Navigate to="/adminmanage" replace />;
   }
 
+  if (token && isUser && normalizedPath === "/") {
+    return <Navigate to="/user" replace />;
+  }
+
   if (
     token &&
     permissions.length > 0 &&
