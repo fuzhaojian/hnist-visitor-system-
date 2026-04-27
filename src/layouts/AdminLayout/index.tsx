@@ -55,8 +55,7 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({
   const menuItems = useMemo(() => {
     const accountChildren = [{ key: "account-list", label: "用户账号列表" }];
 
-    // 只有超级管理员能看到“添加管理员账号”
-    if (userInfo?.userType === "admin") {
+    if (userInfo?.userType === "admin" || userInfo?.userType === "super_admin") {
       accountChildren.push({
         key: "account-add",
         label: "添加管理员账号",
@@ -65,7 +64,7 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({
 
     accountChildren.push({
       key: "account-password",
-      label: "修改管理员密码",
+      label: "修改密码",
     });
 
     return [

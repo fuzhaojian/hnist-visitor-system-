@@ -44,18 +44,28 @@ function Login() {
       if (loginData && loginData.token) {
         message.success("登录成功");
 
-        setToken(loginData.token);
-        setUserInfo({
-          id: loginData.userId,
-          username: loginData.username,
-          roles: loginData.userType === "admin" ? ["管理员"] : ["普通用户"],
-        });
-
-        const isAdmin =
+        const isAdminUser =
+          loginData.username === "admin" ||
           loginData.userType === "admin" ||
           loginData.userType === "super_admin";
-        const redirectPath = isAdmin ? "/adminmanage" : "/user";
-        console.log("isAdmin:", isAdmin);
+
+        const defaultUserId =
+          loginData.username === "admin"
+            ? 1
+            : loginData.username === "viewer"
+              ? 2
+              : loginData.userId || 1;
+
+        setToken(loginData.token);
+        setUserInfo({
+          id: loginData.userId || defaultUserId,
+          username: loginData.username,
+          userType: loginData.userType || (isAdminUser ? "admin" : "viewer"),
+          roles: isAdminUser ? ["管理员"] : ["普通用户"],
+        });
+
+        const redirectPath = isAdminUser ? "/adminmanage" : "/user";
+        console.log("isAdmin:", isAdminUser);
         console.log("准备跳转到：", redirectPath);
 
         setTimeout(() => {

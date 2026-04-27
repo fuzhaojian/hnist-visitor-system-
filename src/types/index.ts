@@ -26,6 +26,7 @@ export interface User {
   phone?: string
   email?: string
   roles?: string[]
+  userType?: string
   tenantId?: number
   createdAt?: string
   updatedAt?: string
