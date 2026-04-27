@@ -87,9 +87,12 @@ export const ImageCaptcha = forwardRef<ImageCaptchaRef, ImageCaptchaProps>(
       try {
         const res = await getCaptchaApi();
         console.log("验证码接口返回：", res);
-        if (res.code === 0) {
-          uuidRef.current = res.uuid;
-          setBackendImage(res.captchaImage);
+        const uuid = res.uuid;
+        const captchaImage = res.captchaImage;
+
+        if (uuid && captchaImage) {
+          uuidRef.current = uuid;
+          setBackendImage(captchaImage);
           captchaCodeRef.current = "";
         } else {
           console.warn("验证码接口返回异常：", res);

@@ -1,4 +1,4 @@
-import request from "../../../api/request";
+import { post, get } from "@/utils/request";
 
 interface LoginParams {
   username: string;
@@ -53,23 +53,29 @@ interface CaptchaData {
 }
 
 export const loginApi = (data: LoginParams): Promise<LoginResponse> => {
-  return request({ url: "/api/user/login", method: "POST", data });
+  return post<LoginResponse>("/api/user/login", data);
 };
 
 export const registerApi = (data: RegisterParams): Promise<ApiResponse> => {
-  return request({ url: "/api/user/register", method: "POST", data });
+  return post<ApiResponse>("/api/user/register", data);
 };
 
 export const verifyTokenApi = (): Promise<ApiResponse<TokenData>> => {
-  return request({ url: "/api/user/auth/verify", method: "GET" });
+  return get<ApiResponse<TokenData>>("/api/user/auth/verify");
 };
 
 export const refreshTokenApi = (
   refreshToken: string,
 ): Promise<ApiResponse<RefreshTokenData>> => {
-  return request({ url: "/api/user/auth/refresh", method: "POST", data: { refreshToken } });
+  return post<ApiResponse<RefreshTokenData>>("/api/user/auth/refresh", {
+    refreshToken,
+  });
 };
 
 export const getCaptchaApi = (): Promise<CaptchaData> => {
-  return request({ url: "/api/captcha", method: "GET" });
+  return get("/api/captcha");
+};
+
+export const logoutApi = (): Promise<ApiResponse> => {
+  return post<ApiResponse>("/api/user/logout");
 };

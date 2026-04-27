@@ -1,9 +1,10 @@
 import { memo, useMemo } from 'react'
-import { Layout, Menu, Avatar, Dropdown } from 'antd'
+import { Layout, Menu, Avatar, Dropdown, message } from 'antd'
 import { UserOutlined, HomeOutlined, FormOutlined, UnorderedListOutlined, LogoutOutlined } from '@ant-design/icons'
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useUserStore, useAppStore } from '@/stores'
 import { useTranslation } from 'react-i18next'
+import { logoutApi } from '@/api/modules/login/login'
 
 const { Header, Content, Sider } = Layout
 
@@ -44,9 +45,16 @@ const UserLayout = () => {
     return '/user'
   }, [location.pathname])
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
+  const handleLogout = async () => {
+    try {
+      await logoutApi()
+    } catch (error) {
+      console.error('退出登录接口调用失败:', error)
+    } finally {
+      logout()
+      message.success('已退出登录')
+      navigate('/login')
+    }
   }
 
   const userMenu = [

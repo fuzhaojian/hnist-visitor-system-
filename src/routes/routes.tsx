@@ -1,49 +1,56 @@
-import { type RouteObject } from 'react-router-dom'
-import { lazy, Suspense } from 'react'
-import { platformRoutes } from './modules/platform'
-import { tenantRoutes } from './modules/tenant'
-import { userRoutes } from './modules/user'
-import { AppLayout } from '@/components/layout/AppLayout'
-import { TenantLayout } from '@/components/layout/TenantLayout'
-import UserLayout from '@/components/layout/UserLayout'
-import { NotFoundPage } from '@/pages/Exception/404'
-import { ForbiddenPage } from '@/pages/Exception/403'
+import { type RouteObject } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { userRoutes } from "./modules/user";
+import UserLayout from "@/components/layout/UserLayout";
+import { NotFoundPage } from "@/pages/Exception/404";
+import { ForbiddenPage } from "@/pages/Exception/403";
 
-const Login = lazy(() => import('@/pages/Login').then((m) => ({ default: m.LoginPage })))
+const Login = lazy(() =>
+  import("@/pages/Login").then((m) => ({ default: m.LoginPage })),
+);
+const AdminManagement = lazy(() => import("@/pages/AdminManagement"));
 
 const LoginFallback = () => (
-  <div style={{ display: 'flex', height: '100vh' }}>
-    <div style={{ flex: 1, background: 'linear-gradient(145deg, #001529 0%, #003a8c 50%, #0050b3 100%)' }} />
-    <div style={{ width: 480, background: '#fff' }} />
+  <div style={{ display: "flex", height: "100vh" }}>
+    <div
+      style={{
+        flex: 1,
+        background:
+          "linear-gradient(145deg, #001529 0%, #003a8c 50%, #0050b3 100%)",
+      }}
+    />
+    <div style={{ width: 480, background: "#fff" }} />
   </div>
-)
+);
 
 export const routes: RouteObject[] = [
   {
-    path: '/login',
-    element: <Suspense fallback={<LoginFallback />}><Login /></Suspense>,
+    path: "/login",
+    element: (
+      <Suspense fallback={<LoginFallback />}>
+        <Login />
+      </Suspense>
+    ),
   },
   {
-    path: '/403',
+    path: "/403",
     element: <ForbiddenPage />,
   },
   {
-    path: '/',
-    element: <AppLayout />,
-    children: platformRoutes,
+    path: "/adminmanage",
+    element: (
+      <Suspense fallback={null}>
+        <AdminManagement />
+      </Suspense>
+    ),
   },
   {
-    path: '/user',
+    path: "/user",
     element: <UserLayout />,
     children: userRoutes,
   },
   {
-    path: '/tenant-admin/:tenantId',
-    element: <TenantLayout />,
-    children: tenantRoutes,
-  },
-  {
-    path: '*',
+    path: "*",
     element: <NotFoundPage />,
   },
-]
+];

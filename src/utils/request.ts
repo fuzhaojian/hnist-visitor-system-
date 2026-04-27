@@ -5,7 +5,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
 
-const BASE_URL = "http://192.168.23.8:8080/renren-fast";
+const BASE_URL = "http://127.0.0.1:4523/m1/8117951-7875049-default";
 
 const request: AxiosInstance = axios.create({
   baseURL: BASE_URL,

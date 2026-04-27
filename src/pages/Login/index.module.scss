@@ -4,23 +4,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #e8f4ff 0%, #c6e2ff 100%);
+  background: linear-gradient(135deg, #c3d8df 0%, #0d4b64 100%);
 }
 
 .card {
   width: 420px;
   padding: 44px 40px;
-  background: #fff;
+  background: hsl(0, 0%, 100%);
   border-radius: 16px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
   text-align: center;
 }
 
 .logo {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 16px;
-  background: url("../../assets/logo.png") center / contain no-repeat;
+  width: 220px;
+  height: 220px;
+  margin: -30px auto -70px;
+  object-fit: contain;
 }
 
 .title {
