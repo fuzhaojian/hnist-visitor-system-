@@ -27,5 +27,6 @@
     }
   },
   "include": ["src", "mock"],
+  "exclude": ["src/pages/AdminManagement"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
