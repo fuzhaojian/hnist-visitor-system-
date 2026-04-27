@@ -166,6 +166,14 @@ const RecordPage: React.FC = () => {
 
             console.log('dataList 内容:', JSON.stringify(dataList, null, 2));
 
+            // 软删除过滤：过滤掉 deleted=1 的数据（只显示未删除的数据）
+            if (dataList && dataList.length > 0) {
+                const beforeFilterCount = dataList.length;
+                dataList = dataList.filter((item: any) => item.deleted !== 1 && item.deleted !== '1' && item.deleted !== true);
+                const afterFilterCount = dataList.length;
+                console.log(`软删除过滤: ${beforeFilterCount} 条 -> ${afterFilterCount} 条，过滤掉 ${beforeFilterCount - afterFilterCount} 条已删除数据`);
+            }
+
             // 处理返回的数据格式，映射字段
             let formattedData = [];
 
@@ -343,18 +351,23 @@ const RecordPage: React.FC = () => {
         Modal.confirm({
             title: '确认删除',
             content: '确定要删除这条入校记录吗？删除后无法恢复',
-            onOk: async () => {
-                try {
-                    console.log('开始调用删除接口，ID:', id);
-                    const res = await deleteUserRecord(id);
-                    console.log('删除接口返回:', res);
-                    message.success('删除成功');
-                    fetchList(); // 刷新列表
-                } catch (err: any) {
-                    console.error('删除失败:', err);
-                    console.error('错误详情:', err.response?.data || err.message);
-                    message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
-                }
+            onOk: () => {
+                console.log('Modal onOk 被调用，ID:', id);
+                return new Promise(async (resolve, reject) => {
+                    try {
+                        console.log('开始调用删除接口，ID:', id);
+                        const res = await deleteUserRecord(id);
+                        console.log('删除接口返回:', res);
+                        message.success('删除成功');
+                        fetchList(); // 刷新列表
+                        resolve(undefined);
+                    } catch (err: any) {
+                        console.error('删除失败:', err);
+                        console.error('错误详情:', err.response?.data || err.message);
+                        message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
+                        reject(err);
+                    }
+                });
             },
         });
     };
@@ -375,13 +388,19 @@ const RecordPage: React.FC = () => {
         {
             title: '操作',
             key: 'action',
-            render: (_, record) => (
-                <div style={{ display: 'flex', gap: '8px' }}>
-                    <a style={{ color: '#f5222d' }} onClick={() => handleDelete(record.id)}>
-                        <DeleteOutlined /> 删除
-                    </a>
-                </div>
-            ),
+            render: (_, record) => {
+                console.log('渲染操作列，记录ID:', record.id, '记录:', record);
+                return (
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                        <a style={{ color: '#f5222d' }} onClick={() => {
+                            console.log('点击删除按钮，记录ID:', record.id);
+                            handleDelete(record.id);
+                        }}>
+                            <DeleteOutlined /> 删除
+                        </a>
+                    </div>
+                );
+            },
         },
     ];
 

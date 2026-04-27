@@ -18,7 +18,7 @@ service.interceptors.request.use(
 
     // 如果没有 token，使用新生成的 token（仅用于开发测试）
     if (!token) {
-      token = '2113b090b7627ce0c439387cdb2d4337';
+      token = 'ebb76fac687d5f5bd90e503130cb101c';
     }
 
     if (token) {
@@ -40,9 +40,16 @@ service.interceptors.response.use(
       const res = response.data;
 
       console.log('=== API 原始响应 ===');
+      console.log('HTTP状态码:', response.status);
       console.log('完整响应:', JSON.stringify(res, null, 2));
       console.log('是否有 list 字段:', !!res?.list);
       console.log('code 值:', res?.code);
+
+      // 处理 204 No Content 响应（删除接口返回）
+      if (response.status === 204) {
+        console.log('收到 204 No Content 响应，操作成功');
+        return { code: 0, msg: 'success' };
+      }
 
       // 直接返回API的真实数据，不做任何过滤
       // 让前端组件自己处理数据格式
@@ -55,6 +62,14 @@ service.interceptors.response.use(
   },
   (error) => {
     console.error('网络错误:', error.message);
+    console.error('错误详情:', error.response?.status, error.response?.data);
+
+    // 如果是 401/403 权限错误，抛出错误而不是返回模拟数据
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      return Promise.reject(error);
+    }
+
+    // 其他错误返回模拟数据（仅用于开发测试）
     return getMockData(error.config);
   }
 );
