@@ -1,5 +1,11 @@
 import { create } from 'zustand'
-import type { UnreadCount } from '@/types/platform/message'
+
+interface UnreadCount {
+  total: number
+  announcement: number
+  notification: number
+  message: number
+}
 
 interface MessageState {
   unreadCount: UnreadCount

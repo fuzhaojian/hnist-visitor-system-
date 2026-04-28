@@ -64,7 +64,7 @@ const AdminManagement: React.FC = () => {
   };
 
   return (
-    <AdminLayout onPageChange={setCurrentPage}>
+    <AdminLayout onPageChange={(page: string) => setCurrentPage(page as PageType)}>
       {renderPageContent()}
     </AdminLayout>
   );

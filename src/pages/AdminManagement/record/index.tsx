@@ -132,7 +132,7 @@ const RecordPage: React.FC = () => {
                 };
 
             console.log('发送的查询参数:', queryParams);
-            const res = await getUserRecordList(queryParams);
+            const res: any = await getUserRecordList(queryParams);
             console.log('后端返回数据:', res);
 
             // 获取数据列表 - 支持多种数据结构
@@ -370,12 +370,12 @@ const RecordPage: React.FC = () => {
             title: '审批状态',
             dataIndex: 'status',
             key: 'status',
-            render: (status) => <StatusTag status={status} />,
+            render: (status: any) => <StatusTag status={status} />,
         },
         {
             title: '操作',
             key: 'action',
-            render: (_, record) => (
+            render: (_: any, record: any) => (
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <a style={{ color: '#f5222d' }} onClick={() => handleDelete(record.id)}>
                         <DeleteOutlined /> 删除

@@ -3,7 +3,7 @@ import { Form, Input, Button, message } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import styles from "./index.module.scss";
-import { ImageCaptcha, RegisterModal } from "./components";
+import { ImageCaptcha } from "./components/ImageCaptcha";
 import type { ImageCaptchaRef } from "./components/ImageCaptcha";
 import { loginApi } from "@/api/modules/login/login";
 import { useUserStore } from "@/stores/useUserStore";
@@ -14,7 +14,6 @@ function Login() {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [captchaCode, setCaptchaCode] = useState("");
-  const [registerOpen, setRegisterOpen] = useState(false);
   const captchaRef = useRef<ImageCaptchaRef>(null);
   const { setToken, setUserInfo, logout } = useUserStore();
 
@@ -37,7 +36,7 @@ function Login() {
 
       console.log("登录接口返回：", res);
 
-      const loginData = res.data || res;
+      const loginData = res;
       console.log("loginData:", loginData);
       console.log("userType:", loginData.userType);
 
@@ -144,18 +143,7 @@ function Login() {
             </Button>
           </Form.Item>
         </Form>
-
-        <div className={styles.registerBtnWrapper}>
-          <Button type="link" onClick={() => setRegisterOpen(true)}>
-            新用户？注册账号
-          </Button>
-        </div>
       </div>
-
-      <RegisterModal
-        open={registerOpen}
-        onClose={() => setRegisterOpen(false)}
-      />
     </div>
   );
 }

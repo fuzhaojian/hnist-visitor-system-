@@ -16,7 +16,7 @@ const ProfilePage = () => {
     setInfoLoading(true)
     try {
       await new Promise(resolve => setTimeout(resolve, 800))
-      setUserInfo({ ...userInfo, nickname: values.nickname, email: values.email, phone: values.phone })
+      setUserInfo({ ...userInfo!, nickname: values.nickname, email: values.email, phone: values.phone })
       message.success('个人信息修改成功！')
     } catch (error) {
       message.error('修改失败，请重试')

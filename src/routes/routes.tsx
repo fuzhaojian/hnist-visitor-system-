@@ -1,4 +1,4 @@
-import { type RouteObject } from "react-router-dom";
+import { type RouteObject, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { userRoutes } from "./modules/user";
 import UserLayout from "@/components/layout/UserLayout";
@@ -8,7 +8,12 @@ import { ForbiddenPage } from "@/pages/Exception/403";
 const Login = lazy(() =>
   import("@/pages/Login").then((m) => ({ default: m.LoginPage })),
 );
-const AdminManagement = lazy(() => import("@/pages/AdminManagement"));
+const AdminManagement = lazy(() =>
+  import(/* webpackIgnore: true */ "@/pages/AdminManagement/index").catch(() => {
+    const NotFound = () => <div style={{ padding: 40, textAlign: 'center' }}>管理后台加载中...</div>
+    return { default: NotFound }
+  })
+);
 
 const LoginFallback = () => (
   <div style={{ display: "flex", height: "100vh" }}>
@@ -24,6 +29,10 @@ const LoginFallback = () => (
 );
 
 export const routes: RouteObject[] = [
+  {
+    path: "/",
+    element: <Navigate to="/login" replace />,
+  },
   {
     path: "/login",
     element: (

@@ -47,7 +47,7 @@ const TimeManagementPage: React.FC = () => {
     const fetchList = async (params?: Partial<UserQueryParams>) => {
         setLoading(true);
         try {
-            const res = await getUserRecordList(params || {});
+            const res: any = await getUserRecordList(params || {});
             console.log('后端返回数据:', res);
 
             // 获取数据列表 - 支持多种数据结构

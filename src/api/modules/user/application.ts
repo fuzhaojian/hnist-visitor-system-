@@ -1,4 +1,3 @@
-import request from '@/api/request'
 import axios from 'axios'
 import { message } from 'antd'
 

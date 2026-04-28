@@ -5,20 +5,7 @@ import type { MenuProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/stores'
 import { useShallow } from 'zustand/react/shallow'
-import { getPlatformMenuLabelByPath, getTenantMenuLabelByPath } from '@/config/routes'
 import './index.css'
-
-/** 判断当前路径属于哪套后台 */
-const isTenantAdminPath = (path: string) => path.startsWith('/tenant-admin/')
-
-/** 获取当前后台的首页路径 */
-const getHomePath = (path: string) => {
-  if (isTenantAdminPath(path)) {
-    const match = path.match(/^\/tenant-admin\/[^/]+/)
-    return match ? match[0] : path
-  }
-  return '/'
-}
 
 export const MultiTabs: React.FC = () => {
   const location = useLocation()
@@ -30,7 +17,6 @@ export const MultiTabs: React.FC = () => {
     activeTabKey,
     showTabs,
     tabStyle,
-    locale,
     addTab,
     removeTab,
     removeOtherTabs,
@@ -41,7 +27,6 @@ export const MultiTabs: React.FC = () => {
     activeTabKey: s.activeTabKey,
     showTabs: s.showTabs,
     tabStyle: s.tabStyle,
-    locale: s.locale,
     addTab: s.addTab,
     removeTab: s.removeTab,
     removeOtherTabs: s.removeOtherTabs,
@@ -49,35 +34,32 @@ export const MultiTabs: React.FC = () => {
     setActiveTabKey: s.setActiveTabKey,
   })))
 
-  const isTenant = isTenantAdminPath(location.pathname)
-  const homePath = getHomePath(location.pathname)
-  const scope = isTenant ? homePath : '/'
-
-  const getTabLabel = useCallback((tabKey: string) => {
-    if (isTenantAdminPath(tabKey)) {
-      return getTenantMenuLabelByPath(tabKey)
-    }
-    return getPlatformMenuLabelByPath(tabKey)
-  }, [locale])
+  const homePath = '/user'
 
   const filteredTabs = useMemo(
-    () => isTenant
-      ? tabs.filter((t) => t.key.startsWith(homePath))
-      : tabs.filter((t) => !isTenantAdminPath(t.key)),
-    [tabs, isTenant, homePath]
+    () => tabs.filter((tab) => tab.key.startsWith('/user')),
+    [tabs]
   )
 
+  const getTabLabel = useCallback((tabKey: string) => {
+    const labelMap: Record<string, string> = {
+      '/user': '首页',
+      '/user/apply': '申请预约',
+      '/user/my-applications': '我的申请',
+      '/user/profile': '个人账号',
+    }
+    return labelMap[tabKey] || tabKey
+  }, [])
+
   useEffect(() => {
-    const label = isTenant
-      ? getTenantMenuLabelByPath(location.pathname)
-      : getPlatformMenuLabelByPath(location.pathname)
+    const label = getTabLabel(location.pathname)
     addTab({
       key: location.pathname,
       label,
       closable: location.pathname !== homePath,
     })
     setActiveTabKey(location.pathname)
-  }, [location.pathname, addTab, setActiveTabKey, isTenant, homePath])
+  }, [location.pathname, addTab, setActiveTabKey, getTabLabel])
 
   const handleTabChange = useCallback(
     (key: string) => {
@@ -128,7 +110,7 @@ export const MultiTabs: React.FC = () => {
         label: t('closeOthers'),
         onClick: ({ domEvent }) => {
           domEvent.stopPropagation()
-          removeOtherTabs(tabKey, scope)
+          removeOtherTabs(tabKey, '/user')
           navigate(tabKey)
         },
       },
@@ -137,12 +119,12 @@ export const MultiTabs: React.FC = () => {
         label: t('closeAll'),
         onClick: ({ domEvent }) => {
           domEvent.stopPropagation()
-          removeAllTabs(scope, homePath)
+          removeAllTabs('/user', homePath)
           navigate(homePath)
         },
       },
     ],
-    [removeTab, removeOtherTabs, removeAllTabs, navigate, location.pathname, homePath, scope, t]
+    [removeTab, removeOtherTabs, removeAllTabs, navigate, location.pathname, t]
   )
 
   if (!showTabs) return null
