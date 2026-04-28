@@ -159,17 +159,17 @@ const RecordPage: React.FC = () => {
             // 软删除过滤：过滤掉 deleted=1 的数据（只显示未删除的数据）
             if (dataList && dataList.length > 0) {
                 const beforeFilterCount = dataList.length;
-                dataList = dataList.filter((item: any) => item.deleted !== 1 && item.deleted !== '1' && item.deleted !== true);
+                dataList = dataList.filter((item: Record<string, unknown>) => item.deleted !== 1 && item.deleted !== '1' && item.deleted !== true);
                 const afterFilterCount = dataList.length;
                 console.log(`软删除过滤: ${beforeFilterCount} 条 -> ${afterFilterCount} 条，过滤掉 ${beforeFilterCount - afterFilterCount} 条已删除数据`);
             }
 
             // 处理返回的数据格式，映射字段
-            let formattedData = [];
+            let formattedData: UserItem[] = [];
 
             if (dataList && dataList.length > 0) {
                 // 有数据，进行格式化
-                formattedData = dataList.map((item: any) => ({
+                formattedData = dataList.map((item: Record<string, unknown>) => ({
                     id: item.id || item.userId || Math.floor(Math.random() * 10000),
                     name: item.realName || item.username || item.userName || '未知',
                     recordNo: `AP${Date.now().toString().slice(-6)}${(item.id || item.userId || Math.floor(Math.random() * 10000)).toString().padStart(4, '0')}`,

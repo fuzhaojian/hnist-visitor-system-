@@ -41,7 +41,7 @@ const TimeManagementPage: React.FC = () => {
     }, [filteredData, current, pageSize]);
 
     // 总数量
-    const total = filteredData.length;
+    const total = useMemo(() => filteredData.length, [filteredData]);
 
     // 获取列表数据
     const fetchList = async (params?: Partial<UserQueryParams>) => {
@@ -74,7 +74,7 @@ const TimeManagementPage: React.FC = () => {
 
             // 将后端数据映射为时间管理表格式
             if (dataList && dataList.length > 0) {
-                const formattedData: TimeRecord[] = dataList.map((item: any) => {
+                const formattedData: TimeRecord[] = dataList.map((item: Record<string, unknown>) => {
                     const startTime = item.createTime || item.inTime || item.startTime || new Date().toLocaleString('zh-CN');
                     const endTime = item.outTime || item.endTime || startTime;
 
