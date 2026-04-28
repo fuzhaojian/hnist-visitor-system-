@@ -15,9 +15,8 @@ export default defineConfig({
     open: true,
     proxy: {
       '/renren-fast': {
-        target: 'http://localhost:8080',
+        target: 'http://192.168.23.10:8080',
         changeOrigin: true,
-        // 不需要 rewrite，因为后端路径也是 /renren-fast 开头
       }
     }
   },

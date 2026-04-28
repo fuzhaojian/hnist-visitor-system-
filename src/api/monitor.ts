@@ -20,6 +20,6 @@ export interface TodayOverview {
 
 // 13. 今日概览
 export const getTodayOverview = async (): Promise<TodayOverview> => {
-  const response = await request.get('/admin/monitor/today-overview');
+  const response = await request.get('/renren-fast/admin/monitor/today-overview');
   return response.data;
 };

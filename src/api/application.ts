@@ -44,7 +44,7 @@ export interface TimelineEvent {
 
 // 8. 提交申请
 export const submitApplication = async (params: SubmitApplicationParams): Promise<void> => {
-  await request.post('/api/application/submit', params);
+  await request.post('/renren-fast/api/application/submit', params);
 };
 
 // 9. 申请列表
@@ -53,23 +53,23 @@ export const getApplicationList = async (params?: {
   page?: number;
   pageSize?: number;
 }): Promise<{ list: ApplicationItem[]; total: number }> => {
-  const response = await request.get('/api/application/list', { params });
+  const response = await request.get('/renren-fast/api/application/list', { params });
   return response.data;
 };
 
 // 10. 申请详情
 export const getApplicationDetail = async (id: string): Promise<ApplicationDetail> => {
-  const response = await request.get(`/api/application/detail/${id}`);
+  const response = await request.get(`/renren-fast/api/application/detail/${id}`);
   return response.data;
 };
 
 // 11. 进度时间轴
 export const getApplicationTimeline = async (id: string): Promise<TimelineEvent[]> => {
-  const response = await request.get(`/api/application/timeline/${id}`);
+  const response = await request.get(`/renren-fast/api/application/timeline/${id}`);
   return response.data;
 };
 
 // 12. 取消申请
 export const cancelApplication = async (id: string): Promise<void> => {
-  await request.put(`/api/application/cancel/${id}`);
+  await request.put(`/renren-fast/api/application/cancel/${id}`);
 };

@@ -59,39 +59,39 @@ export interface CalendarEvent {
 
 // 1. 注册
 export const register = async (params: RegisterParams): Promise<void> => {
-  await request.post('/api/user/register', params);
+  await request.post('/renren-fast/api/user/register', params);
 };
 
 // 2. 登录
 export const login = async (params: LoginParams): Promise<{ token: string; user: UserInfo }> => {
-  const response = await request.post('/api/user/login', params);
+  const response = await request.post('/renren-fast/api/user/login', params);
   return response.data;
 };
 
 // 3. 获取个人信息
 export const getUserInfo = async (): Promise<UserInfo> => {
-  const response = await request.get('/api/user/info');
+  const response = await request.get('/renren-fast/api/user/info');
   return response.data;
 };
 
 // 4. 修改信息
 export const updateUserInfo = async (params: UpdateUserParams): Promise<void> => {
-  await request.put('/api/user/update', params);
+  await request.put('/renren-fast/api/user/update', params);
 };
 
 // 5. 修改密码
 export const updatePassword = async (params: UpdatePasswordParams): Promise<void> => {
-  await request.put('/api/user/password', params);
+  await request.put('/renren-fast/api/user/password', params);
 };
 
 // 6. 数据看板
 export const getDashboard = async (): Promise<DashboardData> => {
-  const response = await request.get('/api/user/dashboard');
+  const response = await request.get('/renren-fast/api/user/dashboard');
   return response.data;
 };
 
 // 7. 入校日历
 export const getCalendar = async (month: string): Promise<CalendarEvent[]> => {
-  const response = await request.get('/api/user/calendar', { params: { month } });
+  const response = await request.get('/renren-fast/api/user/calendar', { params: { month } });
   return response.data;
 };

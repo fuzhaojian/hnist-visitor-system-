@@ -37,18 +37,18 @@ export const authLogin = async (params: LoginParams): Promise<LoginResult> => {
 
 // 2. 退出登录
 export const authLogout = async (): Promise<void> => {
-  await request.post('/auth/logout');
+  await request.post('/renren-fast/sys/logout');
 };
 
 // 3. 刷新token
 export const refreshToken = async (params: RefreshTokenParams): Promise<LoginResult> => {
-  const response = await request.post('/auth/refresh', params);
+  const response = await request.post('/renren-fast/sys/refresh', params);
   return response.data;
 };
 
 // 4. Token验证
 export const verifyToken = async (token: string): Promise<VerifyTokenResult> => {
-  const response = await request.get('/auth/verify', {
+  const response = await request.get('/renren-fast/sys/verify', {
     headers: {
       Authorization: `Bearer ${token}`,
     },

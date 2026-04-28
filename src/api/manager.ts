@@ -37,26 +37,26 @@ export const getManagerList = async (params?: {
   page?: number;
   pageSize?: number;
 }): Promise<{ list: Manager[]; total: number }> => {
-  const response = await request.get('/admin/manager/list', { params });
+  const response = await request.get('/renren-fast/admin/manager/list', { params });
   return response.data;
 };
 
 // 6. 添加管理员
 export const addManager = async (params: AddManagerParams): Promise<void> => {
-  await request.post('/admin/manager/add', params);
+  await request.post('/renren-fast/admin/manager/add', params);
 };
 
 // 7. 修改管理员
 export const updateManager = async (id: string, params: UpdateManagerParams): Promise<void> => {
-  await request.put(`/admin/manager/update/${id}`, params);
+  await request.put(`/renren-fast/admin/manager/update/${id}`, params);
 };
 
 // 8. 删除管理员
 export const deleteManager = async (id: string): Promise<void> => {
-  await request.delete(`/admin/manager/delete/${id}`);
+  await request.delete(`/renren-fast/admin/manager/delete/${id}`);
 };
 
 // 9. 启用/禁用管理员
 export const toggleManagerStatus = async (id: string, status: 'enabled' | 'disabled'): Promise<void> => {
-  await request.put(`/admin/manager/status/${id}`, { status });
+  await request.put(`/renren-fast/admin/manager/status/${id}`, { status });
 };

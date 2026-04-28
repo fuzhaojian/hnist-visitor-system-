@@ -34,29 +34,29 @@ export interface AddSpecialDateParams {
 
 // 10. 爽约配置 - 获取
 export const getNoShowConfig = async (): Promise<NoShowConfig> => {
-  const response = await request.get('/admin/config/no-show');
+  const response = await request.get('/renren-fast/admin/config/no-show');
   return response.data;
 };
 
 // 10. 爽约配置 - 更新
 export const updateNoShowConfig = async (params: NoShowConfig): Promise<void> => {
-  await request.put('/admin/config/no-show', params);
+  await request.put('/renren-fast/admin/config/no-show', params);
 };
 
 // 11. 时间配置 - 获取
 export const getVisitTimeConfig = async (): Promise<VisitTimeConfig> => {
-  const response = await request.get('/admin/config/visit-time');
+  const response = await request.get('/renren-fast/admin/config/visit-time');
   return response.data;
 };
 
 // 11. 时间配置 - 更新
 export const updateVisitTimeConfig = async (params: VisitTimeConfig): Promise<void> => {
-  await request.put('/admin/config/visit-time', params);
+  await request.put('/renren-fast/admin/config/visit-time', params);
 };
 
 // 12. 特殊日期 - 添加
 export const addSpecialDate = async (params: AddSpecialDateParams): Promise<void> => {
-  await request.post('/admin/config/special-date', params);
+  await request.post('/renren-fast/admin/config/special-date', params);
 };
 
 // 12. 特殊日期 - 列表
@@ -64,11 +64,11 @@ export const getSpecialDateList = async (params?: {
   year?: string;
   type?: string;
 }): Promise<SpecialDate[]> => {
-  const response = await request.get('/admin/config/special-date', { params });
+  const response = await request.get('/renren-fast/admin/config/special-date', { params });
   return response.data;
 };
 
 // 12. 特殊日期 - 删除
 export const deleteSpecialDate = async (id: string): Promise<void> => {
-  await request.delete(`/admin/config/special-date/${id}`);
+  await request.delete(`/renren-fast/admin/config/special-date/${id}`);
 };

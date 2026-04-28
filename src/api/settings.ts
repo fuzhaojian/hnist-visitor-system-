@@ -62,13 +62,13 @@ export interface UpdateSpecialDateParams {
 
 // 获取通知设置
 export const getNotificationSettings = async (): Promise<NotificationSettings> => {
-  const response = await request.get('/api/settings/notification');
+  const response = await request.get('/renren-fast/api/settings/notification');
   return response.data;
 };
 
 // 保存通知设置
 export const saveNotificationSettings = async (data: NotificationSettings): Promise<void> => {
-  await request.post('/api/settings/notification', data);
+  await request.post('/renren-fast/api/settings/notification', data);
 };
 
 // 查询爽约配置

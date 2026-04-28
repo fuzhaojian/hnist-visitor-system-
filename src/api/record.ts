@@ -22,7 +22,7 @@ export const getMyRecords = async (params?: {
   page?: number;
   pageSize?: number;
 }): Promise<{ list: VisitRecord[]; total: number }> => {
-  const response = await request.get('/api/record/my', { params });
+  const response = await request.get('/renren-fast/api/record/my', { params });
   return response.data;
 };
 
@@ -40,19 +40,19 @@ export interface RecordSearchParams {
 
 // 12. 记录列表
 export const getAdminRecordList = async (params?: RecordSearchParams): Promise<{ list: VisitRecord[]; total: number }> => {
-  const response = await request.get('/admin/record/list', { params });
+  const response = await request.get('/renren-fast/admin/record/list', { params });
   return response.data;
 };
 
 // 13. 记录详情
 export const getAdminRecordDetail = async (id: string): Promise<VisitRecord> => {
-  const response = await request.get(`/admin/record/detail/${id}`);
+  const response = await request.get(`/renren-fast/admin/record/detail/${id}`);
   return response.data;
 };
 
 // 14. 条件搜索
 export const searchRecords = async (params: RecordSearchParams): Promise<{ list: VisitRecord[]; total: number }> => {
-  const response = await request.get('/admin/record/search', { params });
+  const response = await request.get('/renren-fast/admin/record/search', { params });
   return response.data;
 };
 
@@ -60,7 +60,7 @@ export const searchRecords = async (params: RecordSearchParams): Promise<{ list:
 
 // 14. 访客导出 (A)
 export const exportVisitors = async (params?: { startDate?: string; endDate?: string }): Promise<Blob> => {
-  const response = await request.get('/admin/visitor/export', {
+  const response = await request.get('/renren-fast/admin/visitor/export', {
     params,
     responseType: 'blob',
   });
@@ -69,7 +69,7 @@ export const exportVisitors = async (params?: { startDate?: string; endDate?: st
 
 // 14. 记录导出 (C)
 export const exportRecords = async (params?: { startDate?: string; endDate?: string }): Promise<Blob> => {
-  const response = await request.get('/admin/record/export', {
+  const response = await request.get('/renren-fast/admin/record/export', {
     params,
     responseType: 'blob',
   });

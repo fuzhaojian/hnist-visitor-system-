@@ -42,40 +42,40 @@ export interface PromoteCheckResult {
   message: string;
 }
 
-// 1. 访客列表
+// 5. 访客列表
 export const getVisitorList = async (params?: {
   keyword?: string;
   status?: string;
   page?: number;
   pageSize?: number;
 }): Promise<{ list: Visitor[]; total: number }> => {
-  const response = await request.get('/admin/visitor/list', { params });
+  const response = await request.get('/renren-fast/admin/visitor/list', { params });
   return response.data;
 };
 
 // 2. 访客详情
 export const getVisitorDetail = async (id: string): Promise<VisitorDetail> => {
-  const response = await request.get(`/admin/visitor/detail/${id}`);
+  const response = await request.get(`/renren-fast/admin/visitor/detail/${id}`);
   return response.data;
 };
 
 // 3. 修改访客
 export const updateVisitor = async (id: string, params: UpdateVisitorParams): Promise<void> => {
-  await request.put(`/admin/visitor/update/${id}`, params);
+  await request.put(`/renren-fast/admin/visitor/update/${id}`, params);
 };
 
 // 4. 删除访客
 export const deleteVisitor = async (id: string): Promise<void> => {
-  await request.delete(`/admin/visitor/delete/${id}`);
+  await request.delete(`/renren-fast/admin/visitor/delete/${id}`);
 };
 
 // 5. 加入/移出黑名单
 export const toggleBlacklist = async (id: string, params: BlacklistParams): Promise<void> => {
-  await request.put(`/admin/visitor/blacklist`, { id, ...params });
+  await request.put(`/renren-fast/admin/visitor/blacklist`, { id, ...params });
 };
 
 // 6. 提升检查
 export const checkPromote = async (id: string): Promise<PromoteCheckResult> => {
-  const response = await request.get(`/admin/visitor/promote-check`, { params: { id } });
+  const response = await request.get(`/renren-fast/admin/visitor/promote-check`, { params: { id } });
   return response.data;
 };
