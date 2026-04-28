@@ -56,6 +56,10 @@ export default defineConfig(({ mode }) => {
           target: "http://127.0.0.1:4523/m1/8117951-7875049-default",
           changeOrigin: true,
         },
+        '/renren-fast': {
+          target: 'http://192.168.23.10:8080',
+          changeOrigin: true,
+        }
       },
     },
     build: {
