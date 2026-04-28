@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, Form, Input, Select, DatePicker, Button, Table, Pagination, message, Modal } from 'antd';
 import { SearchOutlined, DownloadOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
-import { getUserRecordList, deleteUserRecord, type UserQueryParams, type UserItem } from '@/api/record';
+import { getUserRecordList, deleteUserRecord, type UserQueryParams, type UserItem } from '@/api/modules/setting/record';
 import styles from './record.module.scss';
 
 const { RangePicker } = DatePicker;

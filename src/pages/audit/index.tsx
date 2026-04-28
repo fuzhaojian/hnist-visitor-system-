@@ -11,9 +11,9 @@ import {
   Modal,
 } from 'antd';
 import styles from './index.module.scss';
-import { getAuditList, approveAudit, rejectAudit, getAuditDetail, batchApproveAudit } from '@/api/audit';
-import { authLogin } from '@/api/auth';
-import type { VisitorRecord, AuditParams } from '@/api/audit';
+import { getAuditList, approveAudit, rejectAudit, getAuditDetail, batchApproveAudit } from '@/api/modules/auidt/audit';
+import { authLogin } from '@/api/modules/auidt/auth';
+import type { VisitorRecord, AuditParams } from '@/api/modules/auidt/audit';
 
 const AUDIT_STATUS_STORAGE_KEY = 'audit_status_cache';
 
