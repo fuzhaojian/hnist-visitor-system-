@@ -415,15 +415,15 @@ const RecordPage: React.FC = () => {
                     className={styles.queryForm}
                 >
                     <Form.Item name="name" label="姓名">
-                        <Input placeholder="姓名" style={{ textIndent: 0 }} />
+                        <Input placeholder="姓名" style={{ paddingLeft: 8, textIndent: 0 }} />
                     </Form.Item>
 
                     <Form.Item name="phone" label="手机号">
-                        <Input placeholder="手机号" style={{ textIndent: 0 }} />
+                        <Input placeholder="手机号" style={{ paddingLeft: 8, textIndent: 0 }} />
                     </Form.Item>
 
                     <Form.Item name="recordNo" label="记录编号">
-                        <Input placeholder="记录编号" style={{ textIndent: 0 }} />
+                        <Input placeholder="记录编号" style={{ paddingLeft: 8, textIndent: 0 }} />
                     </Form.Item>
 
                     <Form.Item name="status" label="审批状态">
