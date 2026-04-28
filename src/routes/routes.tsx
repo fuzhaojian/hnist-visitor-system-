@@ -1,4 +1,4 @@
-import { type RouteObject } from 'react-router-dom'
+import { type RouteObject, Navigate } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { userRoutes } from './modules/user'
 import UserLayout from '@/components/layout/UserLayout'
@@ -15,6 +15,10 @@ const LoginFallback = () => (
 )
 
 export const routes: RouteObject[] = [
+  {
+    path: '/',
+    element: <Navigate to="/login" replace />,
+  },
   {
     path: '/login',
     element: <Suspense fallback={<LoginFallback />}><Login /></Suspense>,

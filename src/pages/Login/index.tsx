@@ -56,8 +56,7 @@ export const LoginPage: React.FC = () => {
       removeAllTabs()
       setSystemName('河南科技学院入校申请')
 
-      const isViewer = user.roles.includes('普通用户')
-      navigateWithTransition(isViewer ? '/user' : '/')
+      navigateWithTransition('/user')
     } catch (err: any) {
       if (err?.msg) {
         message.error(err.msg)
