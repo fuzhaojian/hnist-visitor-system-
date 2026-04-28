@@ -1,5 +1,4 @@
-import platformMock from './platform'
-import tenantMock from './tenant'
-import userMock from './user/application'
+import userMock from "./user/application";
+import adminMock from "./admin/manager";
 
-export default [...platformMock, ...tenantMock, ...userMock]
+export default [...userMock, ...adminMock];

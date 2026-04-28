@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Card, Form, Input, Button, message, Space, Descriptions } from "antd";
 import {
   LockOutlined,
@@ -7,41 +7,28 @@ import {
 } from "@ant-design/icons";
 import styles from "./accountPsw.module.scss";
 import { useUserStore } from "@/stores/useUserStore";
-
-const mockAccountData: Record<
-  number,
-  { username: string; phone: string; role: string }
-> = {
-  1: { username: "admin", phone: "13800138000", role: "超级管理员" },
-  2: { username: "viewer", phone: "13800138001", role: "普通用户" },
-  3: { username: "zhangsan", phone: "13800138002", role: "管理员" },
-  4: { username: "lisi", phone: "13800138003", role: "管理员" },
-  5: { username: "wangwu", phone: "13800138004", role: "普通用户" },
-  6: { username: "zhaoliu", phone: "13800138005", role: "管理员" },
-  7: { username: "sunqi", phone: "13800138006", role: "普通用户" },
-  8: { username: "zhouba", phone: "13800138007", role: "管理员" },
-  9: { username: "wujiu", phone: "13800138008", role: "普通用户" },
-  10: { username: "zhengshi", phone: "13800138009", role: "管理员" },
-  11: { username: "xiaoming", phone: "13800138010", role: "普通用户" },
-  12: { username: "xiaohong", phone: "13800138011", role: "管理员" },
-};
+import { changePassword } from "@/api/modules/admin/manager";
 
 const AccountPasswordPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const { userInfo } = useUserStore();
 
-  const currentAccount = userInfo?.id ? mockAccountData[userInfo.id] : null;
-
   const handleSubmit = async () => {
     try {
       setLoading(true);
       const values = await form.validateFields();
-      console.log("修改密码:", { userId: userInfo?.id, ...values });
-      message.success("密码修改成功");
-      form.resetFields();
+      
+      const res = await changePassword({ newPassword: values.newPassword }) as any;
+      if (res.code === 200) {
+        message.success("密码修改成功");
+        form.resetFields();
+      } else {
+        message.error(res.msg || "修改失败");
+      }
     } catch (error) {
       console.error("表单验证失败:", error);
+      message.error("修改失败");
     } finally {
       setLoading(false);
     }
@@ -51,7 +38,7 @@ const AccountPasswordPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     form.resetFields();
   };
 
-  if (!currentAccount) {
+  if (!userInfo) {
     return (
       <Card className={styles.pageCard}>
         <div className={styles.emptyState}>
@@ -78,13 +65,10 @@ const AccountPasswordPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           style={{ maxWidth: 600, marginBottom: 24 }}
         >
           <Descriptions.Item label="用户名">
-            {currentAccount.username}
+            {userInfo.username}
           </Descriptions.Item>
           <Descriptions.Item label="手机号">
-            {currentAccount.phone}
-          </Descriptions.Item>
-          <Descriptions.Item label="角色">
-            {currentAccount.role}
+            {userInfo.phone || "-"}
           </Descriptions.Item>
         </Descriptions>
 

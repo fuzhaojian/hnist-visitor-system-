@@ -19,6 +19,11 @@ function Login() {
   const { setToken, setUserInfo, logout } = useUserStore();
 
   const handleLogin = async () => {
+    if (!captchaCode.trim()) {
+      message.warning("请输入验证码");
+      return;
+    }
+
     try {
       const values = await form.validateFields();
       setLoading(true);
@@ -26,20 +31,15 @@ function Login() {
       logout();
 
       const uuid = captchaRef.current?.getUuid() || crypto.randomUUID();
-      const captcha = captchaCode || "skip";
 
       const res = await loginApi({
         username: values.username,
         password: values.password,
         uuid,
-        captcha,
+        captcha: captchaCode,
       });
 
-      console.log("登录接口返回：", res);
-
       const loginData = res.data || res;
-      console.log("loginData:", loginData);
-      console.log("userType:", loginData.userType);
 
       if (loginData && loginData.token) {
         message.success("登录成功");
@@ -65,8 +65,6 @@ function Login() {
         });
 
         const redirectPath = isAdminUser ? "/adminmanage" : "/user";
-        console.log("isAdmin:", isAdminUser);
-        console.log("准备跳转到：", redirectPath);
 
         setTimeout(() => {
           navigate(redirectPath, { replace: true });
@@ -78,7 +76,6 @@ function Login() {
         setCaptchaCode("");
       }
     } catch (error: any) {
-      console.error("登录错误：", error);
       const errorMsg =
         error?.msg ||
         error?.response?.data?.msg ||
@@ -125,8 +122,8 @@ function Login() {
               <Input
                 value={captchaCode}
                 onChange={(e) => setCaptchaCode(e.target.value)}
-                placeholder="请输入验证码（开发中可跳过）"
-                maxLength={6}
+                placeholder="请输入验证码"
+                maxLength={5}
               />
               <ImageCaptcha ref={captchaRef} />
             </div>

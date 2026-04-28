@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   Form,
@@ -18,84 +18,53 @@ import {
   UserDeleteOutlined,
 } from "@ant-design/icons";
 import styles from "./accountAdd.module.scss";
-
-interface AdminItem {
-  id: number;
-  username: string;
-  phone: string;
-  createTime: string;
-}
-
-const mockAdminList: AdminItem[] = [
-  {
-    id: 1,
-    username: "admin",
-    phone: "13800138000",
-    createTime: "2024-01-01 10:00:00",
-  },
-  {
-    id: 3,
-    username: "zhangsan",
-    phone: "13800138002",
-    createTime: "2024-03-01 09:00:00",
-  },
-  {
-    id: 4,
-    username: "lisi",
-    phone: "13800138003",
-    createTime: "2024-03-05 11:30:00",
-  },
-  {
-    id: 6,
-    username: "zhaoliu",
-    phone: "13800138005",
-    createTime: "2024-03-15 08:45:00",
-  },
-  {
-    id: 8,
-    username: "zhouba",
-    phone: "13800138007",
-    createTime: "2024-03-25 10:10:00",
-  },
-  {
-    id: 10,
-    username: "zhengshi",
-    phone: "13800138009",
-    createTime: "2024-04-05 09:15:00",
-  },
-  {
-    id: 12,
-    username: "xiaohong",
-    phone: "13800138011",
-    createTime: "2024-04-15 11:45:00",
-  },
-];
+import {
+  getManagerList,
+  addManager,
+  deleteManager,
+  type ManagerItem,
+} from "@/api/modules/admin/manager";
 
 const AccountAddPage: React.FC = () => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [adminList, setAdminList] = useState<AdminItem[]>(mockAdminList);
+  const [adminList, setAdminList] = useState<ManagerItem[]>([]);
+  const [tableLoading, setTableLoading] = useState(false);
+
+  const fetchManagerList = async () => {
+    try {
+      setTableLoading(true);
+      const res = (await getManagerList()) as any;
+      if (res.code === 200) {
+        setAdminList(res.data.list);
+      }
+    } catch (error) {
+      console.error("获取管理员列表失败:", error);
+    } finally {
+      setTableLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchManagerList();
+  }, []);
 
   const handleSubmit = async () => {
     try {
       setLoading(true);
       const values = await form.validateFields();
 
-      const newId = Math.max(...adminList.map((item) => item.id)) + 1;
-      const now = new Date();
-      const createTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
-      const newAdmin: AdminItem = {
-        id: newId,
-        username: values.username,
-        phone: values.phone,
-        createTime,
-      };
-
-      setAdminList([...adminList, newAdmin]);
-      message.success("管理员账号添加成功");
-      form.resetFields();
+      const res = (await addManager(values)) as any;
+      if (res.code === 200) {
+        message.success("管理员账号添加成功");
+        form.resetFields();
+        fetchManagerList();
+      } else {
+        message.error(res.msg || "添加失败");
+      }
     } catch (error) {
       console.error("表单验证失败:", error);
+      message.error("添加失败");
     } finally {
       setLoading(false);
     }
@@ -105,13 +74,23 @@ const AccountAddPage: React.FC = () => {
     form.resetFields();
   };
 
-  const handleRevokeAdmin = (record: AdminItem) => {
+  const handleRevokeAdmin = async (record: ManagerItem) => {
     if (record.username === "admin") {
       message.warning("超级管理员不能撤销");
       return;
     }
-    setAdminList(adminList.filter((item) => item.id !== record.id));
-    message.success(`已撤销 ${record.username} 的管理员权限`);
+    try {
+      const res = (await deleteManager(record.id)) as any;
+      if (res.code === 200) {
+        message.success(`已撤销 ${record.username} 的管理员权限`);
+        fetchManagerList();
+      } else {
+        message.error(res.msg || "撤销失败");
+      }
+    } catch (error) {
+      console.error("撤销失败:", error);
+      message.error("撤销失败");
+    }
   };
 
   const columns = [
@@ -128,7 +107,7 @@ const AccountAddPage: React.FC = () => {
       title: "操作",
       key: "action",
       width: 120,
-      render: (_: any, record: AdminItem) => {
+      render: (_: any, record: ManagerItem) => {
         if (record.username === "admin") {
           return <span style={{ color: "#999" }}>-</span>;
         }
@@ -230,7 +209,8 @@ const AccountAddPage: React.FC = () => {
           <Table
             columns={columns}
             dataSource={adminList}
-            rowKey="id"
+            rowKey={(record) => record.id || record.username}
+            loading={tableLoading}
             pagination={{ pageSize: 10 }}
             size="middle"
           />

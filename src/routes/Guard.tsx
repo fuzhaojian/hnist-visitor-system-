@@ -29,10 +29,6 @@ export const Guard = memo(function Guard({
   const location = useLocation();
   const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
 
-  console.log("Guard - token:", token ? "存在" : "不存在");
-  console.log("Guard - normalizedPath:", normalizedPath);
-  console.log("Guard - userInfo:", userInfo);
-
   if (!_hasHydrated) {
     return null;
   }
@@ -46,7 +42,6 @@ export const Guard = memo(function Guard({
     const isAdmin =
       userRoles.includes("管理员") || userRoles.includes("超级管理员");
     const redirectPath = isAdmin ? "/adminmanage" : "/user";
-    console.log("Guard - 从登录页跳转到:", redirectPath, "isAdmin:", isAdmin);
     return <Navigate to={redirectPath} replace />;
   }
 
