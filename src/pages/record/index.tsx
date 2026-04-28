@@ -1,23 +1,22 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Card, Form, Input, Select, DatePicker, Button, Table, Pagination, message, Modal } from 'antd';
+import { Card, Form, Input, Select, Button, Table, Pagination, message, Modal } from 'antd';
 import { SearchOutlined, DownloadOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
 import { getUserRecordList, deleteUserRecord, type UserQueryParams, type UserItem } from '@/api/record';
 import styles from './record.module.scss';
 
-const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 // 本地存储键名
 const FILTER_STORAGE_KEY = 'visitor_filter';
 
 // 从本地存储获取筛选条件
-const getFilterFromStorage = (): any => {
+const getFilterFromStorage = (): Record<string, unknown> => {
     try {
         const stored = localStorage.getItem(FILTER_STORAGE_KEY);
         if (!stored) return {};
         const parsed = JSON.parse(stored);
         // 暂时不处理日期范围，避免 antd 6.x 的 dayjs 兼容问题
-        return parsed;
+        return parsed as Record<string, unknown>;
     } catch (error) {
         console.error('获取存储的筛选条件失败:', error);
         return {};
@@ -25,21 +24,12 @@ const getFilterFromStorage = (): any => {
 };
 
 // 保存筛选条件到本地存储
-const saveFilterToStorage = (filter: any) => {
+const saveFilterToStorage = (filter: Record<string, unknown>) => {
     try {
         // 暂时不处理日期范围，避免 antd 6.x 的 dayjs 兼容问题
         localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filter));
     } catch (error) {
         console.error('保存筛选条件失败:', error);
-    }
-};
-
-// 清除本地存储的筛选条件
-const clearFilterFromStorage = () => {
-    try {
-        localStorage.removeItem(FILTER_STORAGE_KEY);
-    } catch (error) {
-        console.error('清除筛选条件失败:', error);
     }
 };
 
@@ -101,7 +91,7 @@ const RecordPage: React.FC = () => {
     }, [filteredData, current, pageSize]);
 
     // 总数量（基于筛选后的数据）
-    const total = filteredData.length;
+    const total = useMemo(() => filteredData.length, [filteredData]);
 
     // 页面加载时从本地存储加载筛选条件
     useEffect(() => {
