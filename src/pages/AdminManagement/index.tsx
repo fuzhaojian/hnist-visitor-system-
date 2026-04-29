@@ -7,6 +7,8 @@ import {
   AccountAddPage,
   AccountPasswordPage,
 } from "./account";
+import AuditPage from "@/pages/audit";
+import SettingsPage from "@/pages/settings";
 import AdminLayout from "@/layouts/AdminLayout";
 
 type PageType =
@@ -43,19 +45,9 @@ const AdminManagement: React.FC = () => {
       case "account-password":
         return <AccountPasswordPage onBack={handleBackToList} />;
       case "settings":
-        return (
-          <div style={{ padding: "20px" }}>
-            <h2>系统设置</h2>
-            <p>页面开发中...</p>
-          </div>
-        );
+        return <SettingsPage />;
       case "approval":
-        return (
-          <div style={{ padding: "20px" }}>
-            <h2>审批申请</h2>
-            <p>页面开发中...</p>
-          </div>
-        );
+        return <AuditPage />;
       case "time-management":
         return <TimeManagementPage />;
       default:

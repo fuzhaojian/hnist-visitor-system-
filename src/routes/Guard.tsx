@@ -3,7 +3,7 @@ import { Navigate, matchRoutes, useLocation } from "react-router-dom";
 import { useUserStore } from "@/stores/useUserStore";
 import { routes } from "./routes";
 
-const WHITE_LIST = ["/login", "/403", "/404", "/user", "/adminmanage"];
+const WHITE_LIST = ["/login", "/403", "/404"];
 
 type RouteHandle = { permission?: string };
 
@@ -29,15 +29,11 @@ export const Guard = memo(function Guard({
   const location = useLocation();
   const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
 
-  console.log("Guard - token:", token ? "存在" : "不存在");
-  console.log("Guard - normalizedPath:", normalizedPath);
-  console.log("Guard - userInfo:", userInfo);
-
   if (!_hasHydrated) {
     return null;
   }
 
-  if (!token && normalizedPath !== "/login") {
+  if (!token && !WHITE_LIST.includes(normalizedPath)) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
@@ -45,8 +41,7 @@ export const Guard = memo(function Guard({
     const userRoles = userInfo?.roles || [];
     const isAdmin =
       userRoles.includes("管理员") || userRoles.includes("超级管理员");
-    const redirectPath = isAdmin ? "/adminmanage" : "/user";
-    console.log("Guard - 从登录页跳转到:", redirectPath, "isAdmin:", isAdmin);
+    const redirectPath = isAdmin ? "/home" : "/user";
     return <Navigate to={redirectPath} replace />;
   }
 
@@ -59,24 +54,19 @@ export const Guard = memo(function Guard({
   const isAdmin =
     userRoles.includes("管理员") || userRoles.includes("超级管理员");
 
-  if (token && isUser && normalizedPath.startsWith("/adminmanage")) {
+  if (token && isUser && normalizedPath.startsWith("/") && !normalizedPath.startsWith("/user")) {
     return <Navigate to="/user" replace />;
   }
 
   if (token && isAdmin && normalizedPath === "/") {
-    return <Navigate to="/adminmanage" replace />;
+    return <Navigate to="/home" replace />;
   }
 
   if (token && isUser && normalizedPath === "/") {
     return <Navigate to="/user" replace />;
   }
 
-  if (
-    token &&
-    permissions.length > 0 &&
-    !normalizedPath.startsWith("/user") &&
-    !normalizedPath.startsWith("/adminmanage")
-  ) {
+  if (token && permissions.length > 0 && !normalizedPath.startsWith("/user")) {
     const requiredPermission = getRequiredPermission(normalizedPath);
     if (requiredPermission && !permissions.includes(requiredPermission)) {
       return <Navigate to="/403" replace />;
