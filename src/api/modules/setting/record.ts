@@ -39,6 +39,15 @@ export interface UserItem {
   createTime: string;
   idCard?: string;
   remark?: string;
+  // 额外显示字段
+  recordNo?: string;
+  inTime?: string;
+  outTime?: string;
+  statusText?: string;
+  college?: string;
+  className?: string;
+  purpose?: string;
+  auditor?: string;
 }
 
 export interface UserQueryParams {

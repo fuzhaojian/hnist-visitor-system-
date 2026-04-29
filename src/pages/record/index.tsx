@@ -168,18 +168,22 @@ const RecordPage: React.FC = () => {
             if (dataList && dataList.length > 0) {
                 // 有数据，进行格式化
                 formattedData = dataList.map((item: Record<string, unknown>) => ({
-                    id: item.id || item.userId || Math.floor(Math.random() * 10000),
-                    name: item.realName || item.username || item.userName || '未知',
-                    recordNo: `AP${Date.now().toString().slice(-6)}${(item.id || item.userId || Math.floor(Math.random() * 10000)).toString().padStart(4, '0')}`,
-                    phone: item.mobile || item.phone || item.userPhone || '',
-                    inTime: item.createTime || item.inTime || new Date().toLocaleString('zh-CN'),
-                    outTime: item.createTime || item.outTime || new Date().toLocaleString('zh-CN'),
-                    status: item.status ?? 0,
-                    statusText: item.statusText || '',
-                    college: item.college || item.department || '',
-                    className: item.className || item.class || '',
-                    purpose: item.purpose || item.reason || '',
-                    auditor: item.auditor || item.approver || '',
+                    id: String(item.id || item.userId || Math.floor(Math.random() * 10000)),
+                    realName: String(item.realName || item.username || item.userName || '未知'),
+                    phone: String(item.mobile || item.phone || item.userPhone || ''),
+                    department: String(item.department || ''),
+                    reason: String(item.reason || item.purpose || ''),
+                    appointmentTime: String(item.appointmentTime || item.createTime || new Date().toLocaleString('zh-CN')),
+                    status: Number(item.status ?? 0),
+                    createTime: String(item.createTime || new Date().toLocaleString('zh-CN')),
+                    recordNo: `AP${Date.now().toString().slice(-6)}${String(item.id || item.userId || Math.floor(Math.random() * 10000)).padStart(4, '0')}`,
+                    inTime: String(item.createTime || item.inTime || new Date().toLocaleString('zh-CN')),
+                    outTime: String(item.createTime || item.outTime || new Date().toLocaleString('zh-CN')),
+                    statusText: String(item.statusText || ''),
+                    college: String(item.college || item.department || ''),
+                    className: String(item.className || item.class || ''),
+                    purpose: String(item.purpose || item.reason || ''),
+                    auditor: String(item.auditor || item.approver || ''),
                 }));
 
                 console.log('格式化后的数据:', formattedData.length, '条');
@@ -188,13 +192,17 @@ const RecordPage: React.FC = () => {
                 console.log('API返回数据为空，使用模拟数据');
                 formattedData = [
                     {
-                        id: 1,
-                        name: '张三',
-                        recordNo: `AP${Date.now().toString().slice(-6)}0001`,
+                        id: '1',
+                        realName: '张三',
                         phone: '13800138000',
+                        department: '计算机学院',
+                        reason: '访问校园',
+                        appointmentTime: new Date().toLocaleString('zh-CN'),
+                        status: 1,
+                        createTime: new Date().toLocaleString('zh-CN'),
+                        recordNo: `AP${Date.now().toString().slice(-6)}0001`,
                         inTime: new Date().toLocaleString('zh-CN'),
                         outTime: new Date().toLocaleString('zh-CN'),
-                        status: 1,
                         statusText: '已通过',
                         college: '计算机学院',
                         className: '软件工程1班',
@@ -212,16 +220,20 @@ const RecordPage: React.FC = () => {
             console.error('查询失败:', err);
             message.warning('连接后端失败，使用备用数据');
 
-            // 使用备用数据
+            // 使用备用数据（符合扩展后的UserItem接口定义）
             const mockData: UserItem[] = [
                 {
                     id: '1',
-                    name: '张三',
-                    recordNo: `AP${Date.now().toString().slice(-6)}0001`,
+                    realName: '张三',
                     phone: '13800138000',
+                    department: '计算机学院',
+                    reason: '访问校园',
+                    appointmentTime: new Date().toLocaleString('zh-CN'),
+                    status: 1,
+                    createTime: new Date().toLocaleString('zh-CN'),
+                    recordNo: `AP${Date.now().toString().slice(-6)}0001`,
                     inTime: new Date().toLocaleString('zh-CN'),
                     outTime: new Date().toLocaleString('zh-CN'),
-                    status: 1,
                     statusText: '已通过',
                     college: '计算机学院',
                     className: '软件工程1班',
@@ -230,12 +242,16 @@ const RecordPage: React.FC = () => {
                 },
                 {
                     id: '2',
-                    name: '李四',
-                    recordNo: `AP${Date.now().toString().slice(-6)}0002`,
+                    realName: '李四',
                     phone: '13900139000',
+                    department: '管理学院',
+                    reason: '参加会议',
+                    appointmentTime: new Date().toLocaleString('zh-CN'),
+                    status: 0,
+                    createTime: new Date().toLocaleString('zh-CN'),
+                    recordNo: `AP${Date.now().toString().slice(-6)}0002`,
                     inTime: new Date().toLocaleString('zh-CN'),
                     outTime: new Date().toLocaleString('zh-CN'),
-                    status: 0,
                     statusText: '待审核',
                     college: '管理学院',
                     className: '工商管理2班',
@@ -244,12 +260,16 @@ const RecordPage: React.FC = () => {
                 },
                 {
                     id: '3',
-                    name: '王五',
-                    recordNo: `AP${Date.now().toString().slice(-6)}0003`,
+                    realName: '王五',
                     phone: '13700137000',
+                    department: '外国语学院',
+                    reason: '探亲',
+                    appointmentTime: new Date().toLocaleString('zh-CN'),
+                    status: 2,
+                    createTime: new Date().toLocaleString('zh-CN'),
+                    recordNo: `AP${Date.now().toString().slice(-6)}0003`,
                     inTime: new Date().toLocaleString('zh-CN'),
                     outTime: '',
-                    status: 2,
                     statusText: '未通过',
                     college: '外国语学院',
                     className: '英语1班',
@@ -286,7 +306,7 @@ const RecordPage: React.FC = () => {
         // 执行筛选逻辑
         const filtered = allData.filter((item) => {
             // 姓名筛选
-            if (formValues.name && !item.name?.includes(formValues.name)) {
+            if (formValues.name && !item.realName?.includes(formValues.name)) {
                 return false;
             }
             // 手机号筛选
@@ -346,7 +366,7 @@ const RecordPage: React.FC = () => {
         // 生成 CSV 格式的报表
         const headers = ['姓名', '记录编号', '手机号', '入校时间', '离校时间', '审批状态', '学院', '班级', '来访事由', '审核人'];
         const rows = allData.map(item => [
-            item.name,
+            item.realName,
             item.recordNo,
             item.phone,
             item.inTime,
