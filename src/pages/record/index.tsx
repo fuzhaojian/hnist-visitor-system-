@@ -215,7 +215,7 @@ const RecordPage: React.FC = () => {
             // 使用备用数据
             const mockData: UserItem[] = [
                 {
-                    id: 1,
+                    id: '1',
                     name: '张三',
                     recordNo: `AP${Date.now().toString().slice(-6)}0001`,
                     phone: '13800138000',
@@ -229,7 +229,7 @@ const RecordPage: React.FC = () => {
                     auditor: '管理员',
                 },
                 {
-                    id: 2,
+                    id: '2',
                     name: '李四',
                     recordNo: `AP${Date.now().toString().slice(-6)}0002`,
                     phone: '13900139000',
@@ -243,7 +243,7 @@ const RecordPage: React.FC = () => {
                     auditor: '审核员',
                 },
                 {
-                    id: 3,
+                    id: '3',
                     name: '王五',
                     recordNo: `AP${Date.now().toString().slice(-6)}0003`,
                     phone: '13700137000',
