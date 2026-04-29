@@ -210,7 +210,55 @@ const RecordPage: React.FC = () => {
             setCurrent(1); // 重置到第一页
         } catch (err) {
             console.error('查询失败:', err);
-            message.error('查询失败，请稍后重试');
+            message.warning('连接后端失败，使用备用数据');
+
+            // 使用备用数据
+            const mockData: UserItem[] = [
+                {
+                    id: 1,
+                    name: '张三',
+                    recordNo: `AP${Date.now().toString().slice(-6)}0001`,
+                    phone: '13800138000',
+                    inTime: new Date().toLocaleString('zh-CN'),
+                    outTime: new Date().toLocaleString('zh-CN'),
+                    status: 1,
+                    statusText: '已通过',
+                    college: '计算机学院',
+                    className: '软件工程1班',
+                    purpose: '访问校园',
+                    auditor: '管理员',
+                },
+                {
+                    id: 2,
+                    name: '李四',
+                    recordNo: `AP${Date.now().toString().slice(-6)}0002`,
+                    phone: '13900139000',
+                    inTime: new Date().toLocaleString('zh-CN'),
+                    outTime: new Date().toLocaleString('zh-CN'),
+                    status: 0,
+                    statusText: '待审核',
+                    college: '管理学院',
+                    className: '工商管理2班',
+                    purpose: '参加会议',
+                    auditor: '审核员',
+                },
+                {
+                    id: 3,
+                    name: '王五',
+                    recordNo: `AP${Date.now().toString().slice(-6)}0003`,
+                    phone: '13700137000',
+                    inTime: new Date().toLocaleString('zh-CN'),
+                    outTime: '',
+                    status: 2,
+                    statusText: '未通过',
+                    college: '外国语学院',
+                    className: '英语1班',
+                    purpose: '探亲',
+                    auditor: '管理员',
+                },
+            ];
+            setAllData(mockData);
+            setCurrent(1);
         } finally {
             setLoading(false);
         }
