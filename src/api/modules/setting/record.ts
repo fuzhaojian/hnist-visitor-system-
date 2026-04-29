@@ -61,8 +61,8 @@ export interface UserQueryParams {
   endDate?: string;
 }
 
-// 获取用户记录列表
-export const getUserRecordList = async (params?: UserQueryParams): Promise<{ list: UserItem[]; total: number }> => {
+// 获取用户记录列表（支持多种返回格式）
+export const getUserRecordList = async (params?: UserQueryParams): Promise<{ list: UserItem[]; total: number } | { data: { list: UserItem[]; total: number } } | { page: { list: UserItem[]; total: number } } | UserItem[]> => {
   const response = await request.get('/renren-fast/admin/record/user-list', { params });
   return response.data;
 };
