@@ -1,23 +1,22 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Card, Form, Input, Select, DatePicker, Button, Table, Pagination, message, Modal } from 'antd';
+import { Card, Form, Input, Select, Button, Table, Pagination, message, Modal } from 'antd';
 import { SearchOutlined, DownloadOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
 import { getUserRecordList, deleteUserRecord, type UserQueryParams, type UserItem } from '@/api/record';
 import styles from './record.module.scss';
 
-const { RangePicker } = DatePicker;
 const { Option } = Select;
 
 // 本地存储键名
 const FILTER_STORAGE_KEY = 'visitor_filter';
 
 // 从本地存储获取筛选条件
-const getFilterFromStorage = (): any => {
+const getFilterFromStorage = (): Record<string, unknown> => {
     try {
         const stored = localStorage.getItem(FILTER_STORAGE_KEY);
         if (!stored) return {};
         const parsed = JSON.parse(stored);
         // 暂时不处理日期范围，避免 antd 6.x 的 dayjs 兼容问题
-        return parsed;
+        return parsed as Record<string, unknown>;
     } catch (error) {
         console.error('获取存储的筛选条件失败:', error);
         return {};
@@ -25,21 +24,12 @@ const getFilterFromStorage = (): any => {
 };
 
 // 保存筛选条件到本地存储
-const saveFilterToStorage = (filter: any) => {
+const saveFilterToStorage = (filter: Record<string, unknown>) => {
     try {
         // 暂时不处理日期范围，避免 antd 6.x 的 dayjs 兼容问题
         localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filter));
     } catch (error) {
         console.error('保存筛选条件失败:', error);
-    }
-};
-
-// 清除本地存储的筛选条件
-const clearFilterFromStorage = () => {
-    try {
-        localStorage.removeItem(FILTER_STORAGE_KEY);
-    } catch (error) {
-        console.error('清除筛选条件失败:', error);
     }
 };
 
@@ -101,7 +91,7 @@ const RecordPage: React.FC = () => {
     }, [filteredData, current, pageSize]);
 
     // 总数量（基于筛选后的数据）
-    const total = filteredData.length;
+    const total = useMemo(() => filteredData.length, [filteredData]);
 
     // 页面加载时从本地存储加载筛选条件
     useEffect(() => {
@@ -166,17 +156,24 @@ const RecordPage: React.FC = () => {
 
             console.log('dataList 内容:', JSON.stringify(dataList, null, 2));
 
+            // 软删除过滤：过滤掉 deleted=1 的数据（只显示未删除的数据）
+            if (dataList && dataList.length > 0) {
+                const beforeFilterCount = dataList.length;
+                dataList = dataList.filter((item: Record<string, unknown>) => item.deleted !== 1 && item.deleted !== '1' && item.deleted !== true);
+                const afterFilterCount = dataList.length;
+                console.log(`软删除过滤: ${beforeFilterCount} 条 -> ${afterFilterCount} 条，过滤掉 ${beforeFilterCount - afterFilterCount} 条已删除数据`);
+            }
+
             // 处理返回的数据格式，映射字段
-            let formattedData = [];
+            let formattedData: UserItem[] = [];
 
             if (dataList && dataList.length > 0) {
                 // 有数据，进行格式化
-                formattedData = dataList.map((item: any) => ({
+                formattedData = dataList.map((item: Record<string, unknown>) => ({
                     id: item.id || item.userId || Math.floor(Math.random() * 10000),
                     name: item.realName || item.username || item.userName || '未知',
                     recordNo: `AP${Date.now().toString().slice(-6)}${(item.id || item.userId || Math.floor(Math.random() * 10000)).toString().padStart(4, '0')}`,
                     phone: item.mobile || item.phone || item.userPhone || '',
-                    idCard: item.idCard || '',
                     inTime: item.createTime || item.inTime || new Date().toLocaleString('zh-CN'),
                     outTime: item.createTime || item.outTime || new Date().toLocaleString('zh-CN'),
                     status: item.status ?? 0,
@@ -197,7 +194,6 @@ const RecordPage: React.FC = () => {
                         name: '张三',
                         recordNo: `AP${Date.now().toString().slice(-6)}0001`,
                         phone: '13800138000',
-                        idCard: '410123199001011234',
                         inTime: new Date().toLocaleString('zh-CN'),
                         outTime: new Date().toLocaleString('zh-CN'),
                         status: 1,
@@ -251,8 +247,8 @@ const RecordPage: React.FC = () => {
             if (formValues.phone && !item.phone?.includes(formValues.phone)) {
                 return false;
             }
-            // 身份证号筛选
-            if (formValues.idCard && !item.idCard?.includes(formValues.idCard)) {
+            // 记录编号筛选
+            if (formValues.recordNo && !item.recordNo?.includes(formValues.recordNo)) {
                 return false;
             }
             // 审批状态筛选
@@ -292,7 +288,7 @@ const RecordPage: React.FC = () => {
         form.setFieldsValue({
             name: undefined,
             phone: undefined,
-            idCard: undefined,
+            recordNo: undefined,
             status: undefined,
         });
 
@@ -302,12 +298,11 @@ const RecordPage: React.FC = () => {
     // 生成数据报表
     const handleExport = () => {
         // 生成 CSV 格式的报表
-        const headers = ['姓名', '记录编号', '手机号', '身份证号', '入校时间', '离校时间', '审批状态', '学院', '班级', '来访事由', '审核人'];
+        const headers = ['姓名', '记录编号', '手机号', '入校时间', '离校时间', '审批状态', '学院', '班级', '来访事由', '审核人'];
         const rows = allData.map(item => [
             item.name,
             item.recordNo,
             item.phone,
-            item.idCard,
             item.inTime,
             item.outTime,
             item.statusText || (item.status === 0 ? '待审核' : item.status === 1 ? '已通过' : item.status === 2 ? '未通过' : '已爽约'),
@@ -343,18 +338,23 @@ const RecordPage: React.FC = () => {
         Modal.confirm({
             title: '确认删除',
             content: '确定要删除这条入校记录吗？删除后无法恢复',
-            onOk: async () => {
-                try {
-                    console.log('开始调用删除接口，ID:', id);
-                    const res = await deleteUserRecord(id);
-                    console.log('删除接口返回:', res);
-                    message.success('删除成功');
-                    fetchList(); // 刷新列表
-                } catch (err: any) {
-                    console.error('删除失败:', err);
-                    console.error('错误详情:', err.response?.data || err.message);
-                    message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
-                }
+            onOk: () => {
+                console.log('Modal onOk 被调用，ID:', id);
+                return new Promise(async (resolve, reject) => {
+                    try {
+                        console.log('开始调用删除接口，ID:', id);
+                        const res = await deleteUserRecord(id);
+                        console.log('删除接口返回:', res);
+                        message.success('删除成功');
+                        fetchList(); // 刷新列表
+                        resolve(undefined);
+                    } catch (err: any) {
+                        console.error('删除失败:', err);
+                        console.error('错误详情:', err.response?.data || err.message);
+                        message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
+                        reject(err);
+                    }
+                });
             },
         });
     };
@@ -375,13 +375,19 @@ const RecordPage: React.FC = () => {
         {
             title: '操作',
             key: 'action',
-            render: (_, record) => (
-                <div style={{ display: 'flex', gap: '8px' }}>
-                    <a style={{ color: '#f5222d' }} onClick={() => handleDelete(record.id)}>
-                        <DeleteOutlined /> 删除
-                    </a>
-                </div>
-            ),
+            render: (_, record) => {
+                console.log('渲染操作列，记录ID:', record.id, '记录:', record);
+                return (
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                        <a style={{ color: '#f5222d' }} onClick={() => {
+                            console.log('点击删除按钮，记录ID:', record.id);
+                            handleDelete(record.id);
+                        }}>
+                            <DeleteOutlined /> 删除
+                        </a>
+                    </div>
+                );
+            },
         },
     ];
 
@@ -399,15 +405,15 @@ const RecordPage: React.FC = () => {
                     className={styles.queryForm}
                 >
                     <Form.Item name="name" label="姓名">
-                        <Input placeholder="姓名" />
+                        <Input placeholder="姓名" style={{ paddingLeft: 8, textIndent: 0 }} />
                     </Form.Item>
 
                     <Form.Item name="phone" label="手机号">
-                        <Input placeholder="手机号" />
+                        <Input placeholder="手机号" style={{ paddingLeft: 8, textIndent: 0 }} />
                     </Form.Item>
 
-                    <Form.Item name="idCard" label="身份证号">
-                        <Input placeholder="身份证号" />
+                    <Form.Item name="recordNo" label="记录编号">
+                        <Input placeholder="记录编号" style={{ paddingLeft: 8, textIndent: 0 }} />
                     </Form.Item>
 
                     <Form.Item name="status" label="审批状态">

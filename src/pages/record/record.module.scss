@@ -1,5 +1,13 @@
 @import '@/config/styles/variables.scss';
 
+// 覆盖输入框默认padding
+.queryForm {
+    :global(.ant-input) {
+        padding-left: 8px !important;
+        text-indent: 0 !important;
+    }
+}
+
 .pageCard {
     background-color: var(--color-bg-card);
     padding: var(--spacing-md);

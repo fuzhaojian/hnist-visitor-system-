@@ -56,6 +56,56 @@ export const searchRecords = async (params: RecordSearchParams): Promise<{ list:
   return response.data;
 };
 
+// ==================== 入校登记系统接口 ====================
+
+export interface UserQueryParams {
+  name?: string;
+  phone?: string;
+  recordNo?: string;
+  status?: string;
+  startDate?: string;
+  endDate?: string;
+  department?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface UserItem {
+  id: number;
+  name: string;
+  recordNo: string;
+  phone: string;
+  inTime: string;
+  outTime: string;
+  status: string | number;
+  statusText?: string;
+  college?: string;
+  className?: string;
+  purpose?: string;
+  auditor?: string;
+  detail?: {
+    college?: string;
+    className?: string;
+    purpose?: string;
+    auditor?: string;
+  };
+}
+
+export const getUserRecordList = (params: UserQueryParams) => {
+  return request({
+    url: '/admin/application/list',
+    method: 'GET',
+    params,
+  });
+};
+
+export const deleteUserRecord = (id: number) => {
+  return request({
+    url: `/admin/application/delete/${id}`,
+    method: 'DELETE',
+  });
+};
+
 // ==================== A/C 导出接口 ====================
 
 // 14. 访客导出 (A)
