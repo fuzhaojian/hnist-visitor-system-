@@ -120,7 +120,7 @@ export const ImageCaptcha = forwardRef<ImageCaptchaRef, ImageCaptchaProps>(
       refresh: fetchCaptcha,
       verify: (input) => {
         if (captchaCodeRef.current) {
-          return input.toLowerCase() === captchaCodeRef.current.toLowerCase();
+          return input === captchaCodeRef.current;
         }
         return input.trim().length > 0;
       },

@@ -24,6 +24,14 @@ function Login() {
       return;
     }
 
+    const isValid = captchaRef.current?.verify(captchaCode);
+    if (!isValid) {
+      message.error("验证码错误，请重新输入");
+      captchaRef.current?.refresh();
+      setCaptchaCode("");
+      return;
+    }
+
     try {
       const values = await form.validateFields();
       setLoading(true);
