@@ -125,30 +125,31 @@ const RecordPage: React.FC = () => {
 
             // 获取数据列表 - 支持多种数据结构
             let dataList = null;
+            const result = res as any;
 
             // 情况1: res.data.list (当前API返回的格式)
-            if (res?.data?.list && Array.isArray(res.data.list)) {
-                dataList = res.data.list;
+            if (result?.data?.list && Array.isArray(result.data.list)) {
+                dataList = result.data.list;
                 console.log('从 res.data.list 获取数据:', dataList.length, '条');
             }
             // 情况2: res.page.list
-            else if (res?.page?.list && Array.isArray(res.page.list)) {
-                dataList = res.page.list;
+            else if (result?.page?.list && Array.isArray(result.page.list)) {
+                dataList = result.page.list;
                 console.log('从 res.page.list 获取数据:', dataList.length, '条');
             }
             // 情况3: res.list
-            else if (res?.list && Array.isArray(res.list)) {
-                dataList = res.list;
+            else if (result?.list && Array.isArray(result.list)) {
+                dataList = result.list;
                 console.log('从 res.list 获取数据:', dataList.length, '条');
             }
             // 情况4: res 本身就是数组
-            else if (Array.isArray(res)) {
-                dataList = res;
+            else if (Array.isArray(result)) {
+                dataList = result;
                 console.log('从 res(数组) 获取数据:', dataList.length, '条');
             }
             // 情况5: res.data 是数组
-            else if (Array.isArray(res?.data)) {
-                dataList = res.data;
+            else if (Array.isArray(result?.data)) {
+                dataList = result.data;
                 console.log('从 res.data(数组) 获取数据:', dataList.length, '条');
             }
 
@@ -168,18 +169,22 @@ const RecordPage: React.FC = () => {
             if (dataList && dataList.length > 0) {
                 // 有数据，进行格式化
                 formattedData = dataList.map((item: Record<string, unknown>) => ({
-                    id: item.id || item.userId || Math.floor(Math.random() * 10000),
-                    name: item.realName || item.username || item.userName || '未知',
-                    recordNo: `AP${Date.now().toString().slice(-6)}${(item.id || item.userId || Math.floor(Math.random() * 10000)).toString().padStart(4, '0')}`,
-                    phone: item.mobile || item.phone || item.userPhone || '',
-                    inTime: item.createTime || item.inTime || new Date().toLocaleString('zh-CN'),
-                    outTime: item.createTime || item.outTime || new Date().toLocaleString('zh-CN'),
-                    status: item.status ?? 0,
-                    statusText: item.statusText || '',
-                    college: item.college || item.department || '',
-                    className: item.className || item.class || '',
-                    purpose: item.purpose || item.reason || '',
-                    auditor: item.auditor || item.approver || '',
+                    id: String(item.id || item.userId || Math.floor(Math.random() * 10000)),
+                    realName: String(item.realName || item.username || item.userName || '未知'),
+                    phone: String(item.mobile || item.phone || item.userPhone || ''),
+                    department: String(item.department || ''),
+                    reason: String(item.reason || item.purpose || ''),
+                    appointmentTime: String(item.appointmentTime || item.createTime || new Date().toLocaleString('zh-CN')),
+                    status: Number(item.status ?? 0),
+                    createTime: String(item.createTime || new Date().toLocaleString('zh-CN')),
+                    recordNo: `AP${Date.now().toString().slice(-6)}${String(item.id || item.userId || Math.floor(Math.random() * 10000)).padStart(4, '0')}`,
+                    inTime: String(item.createTime || item.inTime || new Date().toLocaleString('zh-CN')),
+                    outTime: String(item.createTime || item.outTime || new Date().toLocaleString('zh-CN')),
+                    statusText: String(item.statusText || ''),
+                    college: String(item.college || item.department || ''),
+                    className: String(item.className || item.class || ''),
+                    purpose: String(item.purpose || item.reason || ''),
+                    auditor: String(item.auditor || item.approver || ''),
                 }));
 
                 console.log('格式化后的数据:', formattedData.length, '条');
@@ -188,13 +193,17 @@ const RecordPage: React.FC = () => {
                 console.log('API返回数据为空，使用模拟数据');
                 formattedData = [
                     {
-                        id: 1,
-                        name: '张三',
-                        recordNo: `AP${Date.now().toString().slice(-6)}0001`,
+                        id: '1',
+                        realName: '张三',
                         phone: '13800138000',
+                        department: '计算机学院',
+                        reason: '访问校园',
+                        appointmentTime: new Date().toLocaleString('zh-CN'),
+                        status: 1,
+                        createTime: new Date().toLocaleString('zh-CN'),
+                        recordNo: `AP${Date.now().toString().slice(-6)}0001`,
                         inTime: new Date().toLocaleString('zh-CN'),
                         outTime: new Date().toLocaleString('zh-CN'),
-                        status: 1,
                         statusText: '已通过',
                         college: '计算机学院',
                         className: '软件工程1班',
@@ -210,7 +219,67 @@ const RecordPage: React.FC = () => {
             setCurrent(1); // 重置到第一页
         } catch (err) {
             console.error('查询失败:', err);
-            message.error('查询失败，请稍后重试');
+            message.warning('连接后端失败，使用备用数据');
+
+            // 使用备用数据（符合扩展后的UserItem接口定义）
+            const mockData: UserItem[] = [
+                {
+                    id: '1',
+                    realName: '张三',
+                    phone: '13800138000',
+                    department: '计算机学院',
+                    reason: '访问校园',
+                    appointmentTime: new Date().toLocaleString('zh-CN'),
+                    status: 1,
+                    createTime: new Date().toLocaleString('zh-CN'),
+                    recordNo: `AP${Date.now().toString().slice(-6)}0001`,
+                    inTime: new Date().toLocaleString('zh-CN'),
+                    outTime: new Date().toLocaleString('zh-CN'),
+                    statusText: '已通过',
+                    college: '计算机学院',
+                    className: '软件工程1班',
+                    purpose: '访问校园',
+                    auditor: '管理员',
+                },
+                {
+                    id: '2',
+                    realName: '李四',
+                    phone: '13900139000',
+                    department: '管理学院',
+                    reason: '参加会议',
+                    appointmentTime: new Date().toLocaleString('zh-CN'),
+                    status: 0,
+                    createTime: new Date().toLocaleString('zh-CN'),
+                    recordNo: `AP${Date.now().toString().slice(-6)}0002`,
+                    inTime: new Date().toLocaleString('zh-CN'),
+                    outTime: new Date().toLocaleString('zh-CN'),
+                    statusText: '待审核',
+                    college: '管理学院',
+                    className: '工商管理2班',
+                    purpose: '参加会议',
+                    auditor: '审核员',
+                },
+                {
+                    id: '3',
+                    realName: '王五',
+                    phone: '13700137000',
+                    department: '外国语学院',
+                    reason: '探亲',
+                    appointmentTime: new Date().toLocaleString('zh-CN'),
+                    status: 2,
+                    createTime: new Date().toLocaleString('zh-CN'),
+                    recordNo: `AP${Date.now().toString().slice(-6)}0003`,
+                    inTime: new Date().toLocaleString('zh-CN'),
+                    outTime: '',
+                    statusText: '未通过',
+                    college: '外国语学院',
+                    className: '英语1班',
+                    purpose: '探亲',
+                    auditor: '管理员',
+                },
+            ];
+            setAllData(mockData);
+            setCurrent(1);
         } finally {
             setLoading(false);
         }
@@ -238,7 +307,7 @@ const RecordPage: React.FC = () => {
         // 执行筛选逻辑
         const filtered = allData.filter((item) => {
             // 姓名筛选
-            if (formValues.name && !item.name?.includes(formValues.name)) {
+            if (formValues.name && !item.realName?.includes(formValues.name)) {
                 return false;
             }
             // 手机号筛选
@@ -298,7 +367,7 @@ const RecordPage: React.FC = () => {
         // 生成 CSV 格式的报表
         const headers = ['姓名', '记录编号', '手机号', '入校时间', '离校时间', '审批状态', '学院', '班级', '来访事由', '审核人'];
         const rows = allData.map(item => [
-            item.name,
+            item.realName,
             item.recordNo,
             item.phone,
             item.inTime,
@@ -331,28 +400,24 @@ const RecordPage: React.FC = () => {
     };
 
     // 删除记录
-    const handleDelete = (id: number) => {
+    const handleDelete = (id: string) => {
         console.log('点击删除，记录ID:', id);
         Modal.confirm({
             title: '确认删除',
             content: '确定要删除这条入校记录吗？删除后无法恢复',
-            onOk: () => {
+            onOk: async () => {
                 console.log('Modal onOk 被调用，ID:', id);
-                return new Promise(async (resolve, reject) => {
-                    try {
-                        console.log('开始调用删除接口，ID:', id);
-                        const res = await deleteUserRecord(id);
-                        console.log('删除接口返回:', res);
-                        message.success('删除成功');
-                        fetchList(); // 刷新列表
-                        resolve(undefined);
-                    } catch (err: any) {
-                        console.error('删除失败:', err);
-                        console.error('错误详情:', err.response?.data || err.message);
-                        message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
-                        reject(err);
-                    }
-                });
+                try {
+                    console.log('开始调用删除接口，ID:', id);
+                    await deleteUserRecord(id);
+                    message.success('删除成功');
+                    fetchList(); // 刷新列表
+                } catch (err: any) {
+                    console.error('删除失败:', err);
+                    console.error('错误详情:', err.response?.data || err.message);
+                    message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
+                    throw err;
+                }
             },
         });
     };
@@ -368,18 +433,24 @@ const RecordPage: React.FC = () => {
             title: '审批状态',
             dataIndex: 'status',
             key: 'status',
-            render: (status: any) => <StatusTag status={status} />,
+            render: (status: string | number) => <StatusTag status={status} />,
         },
         {
             title: '操作',
             key: 'action',
-            render: (_: any, record: any) => (
-                <div style={{ display: 'flex', gap: '8px' }}>
-                    <a style={{ color: '#f5222d' }} onClick={() => handleDelete(record.id)}>
-                        <DeleteOutlined /> 删除
-                    </a>
-                </div>
-            ),
+            render: (_: unknown, record: UserItem) => {
+                console.log('渲染操作列，记录ID:', record.id, '记录:', record);
+                return (
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                        <a style={{ color: '#f5222d' }} onClick={() => {
+                            console.log('点击删除按钮，记录ID:', record.id);
+                            handleDelete(record.id);
+                        }}>
+                            <DeleteOutlined /> 删除
+                        </a>
+                    </div>
+                );
+            },
         },
     ];
 
