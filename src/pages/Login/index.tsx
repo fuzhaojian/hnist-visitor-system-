@@ -72,7 +72,7 @@ function Login() {
           roles: isAdminUser ? ["管理员"] : ["普通用户"],
         });
 
-        const redirectPath = isAdminUser ? "/adminmanage" : "/user";
+        const redirectPath = isAdminUser ? "/admin" : "/user";
 
         setTimeout(() => {
           navigate(redirectPath, { replace: true });
