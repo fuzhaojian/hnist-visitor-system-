@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, Form, Input, Select, Button, Table, Pagination, message, Modal } from 'antd';
 import { SearchOutlined, DownloadOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
-import { getUserRecordList, deleteUserRecord, type UserQueryParams, type UserItem } from '@/api/record';
+import { getUserRecordList, deleteUserRecord, type UserQueryParams, type UserItem } from '@/api/modules/setting/record';
 import styles from './record.module.scss';
 
 const { Option } = Select;
@@ -111,13 +111,11 @@ const RecordPage: React.FC = () => {
         setLoading(true);
         try {
             const formValues = form.getFieldsValue();
-            // 如果传入了params，优先使用params；否则使用表单值
             const queryParams: UserQueryParams = params && Object.keys(params).length > 0
                 ? params as UserQueryParams
                 : {
-                    name: formValues.name,
+                    realName: formValues.name,
                     phone: formValues.phone,
-                    idCard: formValues.idCard,
                     status: formValues.status,
                 };
 
