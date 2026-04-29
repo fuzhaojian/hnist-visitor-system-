@@ -1,6 +1,7 @@
 import { type RouteObject } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { userRoutes } from "./modules/user";
+import { adminRoutes } from "./modules/admin";
 import UserLayout from "@/components/layout/UserLayout";
 import { NotFoundPage } from "@/pages/Exception/404";
 import { ForbiddenPage } from "@/pages/Exception/403";
@@ -8,7 +9,6 @@ import { ForbiddenPage } from "@/pages/Exception/403";
 const Login = lazy(() =>
   import("@/pages/Login").then((m) => ({ default: m.LoginPage })),
 );
-const AdminManagement = lazy(() => import("@/pages/AdminManagement"));
 
 const LoginFallback = () => null;
 
@@ -25,14 +25,7 @@ export const routes: RouteObject[] = [
     path: "/403",
     element: <ForbiddenPage />,
   },
-  {
-    path: "/adminmanage",
-    element: (
-      <Suspense fallback={null}>
-        <AdminManagement />
-      </Suspense>
-    ),
-  },
+  ...adminRoutes,
   {
     path: "/user",
     element: <UserLayout />,

@@ -3,7 +3,7 @@ import { Navigate, matchRoutes, useLocation } from "react-router-dom";
 import { useUserStore } from "@/stores/useUserStore";
 import { routes } from "./routes";
 
-const WHITE_LIST = ["/login", "/403", "/404", "/user", "/adminmanage"];
+const WHITE_LIST = ["/login", "/403", "/404", "/user", "/admin"];
 
 type RouteHandle = { permission?: string };
 
@@ -41,11 +41,11 @@ export const Guard = memo(function Guard({
     const userRoles = userInfo?.roles || [];
     const isAdmin =
       userRoles.includes("管理员") || userRoles.includes("超级管理员");
-    const redirectPath = isAdmin ? "/adminmanage" : "/user";
+    const redirectPath = isAdmin ? "/admin" : "/user";
     return <Navigate to={redirectPath} replace />;
   }
 
-  if (token && !permissionsLoaded && !WHITE_LIST.includes(normalizedPath)) {
+  if (token && !permissionsLoaded && !WHITE_LIST.some(path => normalizedPath.startsWith(path))) {
     return null;
   }
 
@@ -54,19 +54,19 @@ export const Guard = memo(function Guard({
   const isAdmin =
     userRoles.includes("管理员") || userRoles.includes("超级管理员");
 
-  if (token && isUser && normalizedPath.startsWith("/adminmanage")) {
+  if (token && isUser && normalizedPath.startsWith("/admin")) {
     return <Navigate to="/user" replace />;
   }
 
   if (token && isAdmin && normalizedPath === "/") {
-    return <Navigate to="/adminmanage" replace />;
+    return <Navigate to="/admin" replace />;
   }
 
   if (
     token &&
     permissions.length > 0 &&
     !normalizedPath.startsWith("/user") &&
-    !normalizedPath.startsWith("/adminmanage")
+    !normalizedPath.startsWith("/admin")
   ) {
     const requiredPermission = getRequiredPermission(normalizedPath);
     if (requiredPermission && !permissions.includes(requiredPermission)) {

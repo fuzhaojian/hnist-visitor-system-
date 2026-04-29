@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
 import { Layout, Menu, Avatar, Dropdown, Button, message } from "antd";
 import {
   UserOutlined,
@@ -8,27 +8,20 @@ import {
   LogoutOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
-import styles from "./AdminLayout.module.scss";
-import logo from "@/assets/images/logo.png";
+import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useUserStore } from "@/stores/useUserStore";
 import { logoutApi } from "@/api/modules/login/login";
+import styles from "./AdminLayout.module.scss";
+import logo from "@/assets/images/logo.png";
 
 const { Header, Sider, Content } = Layout;
 
-interface SystemLayoutProps {
-  children: React.ReactNode;
-  onPageChange: (page: string) => void;
-}
-
-const SystemLayout: React.FC<SystemLayoutProps> = ({
-  children,
-  onPageChange,
-}) => {
+const AdminLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
-  const [currentSelectedKey, setCurrentSelectedKey] = useState("home");
+  const navigate = useNavigate();
+  const location = useLocation();
   const { userInfo, logout } = useUserStore();
 
-  // 退出登录（调用接口 + 清理状态 + 跳转）
   const handleLogout = async () => {
     try {
       await logoutApi();
@@ -37,11 +30,10 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({
     } finally {
       logout();
       message.success("已退出登录");
-      window.location.href = "/login";
+      navigate("/login");
     }
   };
 
-  // 用户下拉菜单
   const userMenuItems = [
     {
       key: "logout",
@@ -51,27 +43,34 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({
     },
   ];
 
-  // 动态菜单：根据权限显示
   const menuItems = useMemo(() => {
-    const accountChildren = [{ key: "account-list", label: "用户账号列表" }];
+    const accountChildren = [
+      {
+        key: "/admin/account-list",
+        label: <Link to="/admin/account-list">用户账号列表</Link>,
+      },
+    ];
 
-    if (userInfo?.userType === "admin" || userInfo?.userType === "super_admin") {
+    if (
+      userInfo?.userType === "admin" ||
+      userInfo?.userType === "super_admin"
+    ) {
       accountChildren.push({
-        key: "account-add",
-        label: "添加管理员账号",
+        key: "/admin/account-add",
+        label: <Link to="/admin/account-add">添加管理员账号</Link>,
       });
     }
 
     accountChildren.push({
-      key: "account-password",
-      label: "修改密码",
+      key: "/admin/account-password",
+      label: <Link to="/admin/account-password">修改密码</Link>,
     });
 
     return [
       {
-        key: "home",
+        key: "/admin",
         icon: <HomeOutlined />,
-        label: "系统首页",
+        label: <Link to="/admin">系统首页</Link>,
       },
       {
         key: "account",
@@ -84,32 +83,58 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({
         icon: <BarChartOutlined />,
         label: "查询与统计",
         children: [
-          { key: "query-record", label: "查询入校记录" },
-          { key: "time-management", label: "时间管理表" },
+          {
+            key: "/admin/query-record",
+            label: <Link to="/admin/query-record">查询入校记录</Link>,
+          },
+          {
+            key: "/admin/time-management",
+            label: <Link to="/admin/time-management">时间管理表</Link>,
+          },
         ],
       },
       {
-        key: "settings",
+        key: "/admin/settings",
         icon: <SettingOutlined />,
-        label: "系统设置",
+        label: <Link to="/admin/settings">系统设置</Link>,
       },
       {
-        key: "approval",
+        key: "/admin/approval",
         icon: <CheckCircleOutlined />,
-        label: "审批申请",
+        label: <Link to="/admin/approval">审批申请</Link>,
       },
     ];
   }, [userInfo?.userType]);
 
-  // 菜单点击
-  const handleMenuClick = (e: { key: string }) => {
-    setCurrentSelectedKey(e.key);
-    onPageChange(e.key);
-  };
+  const selectedKey = useMemo(() => {
+    const pathname = location.pathname;
+    if (pathname === "/admin") return "/admin";
+    if (pathname.startsWith("/admin/account-list"))
+      return "/admin/account-list";
+    if (pathname.startsWith("/admin/account-add")) return "/admin/account-add";
+    if (pathname.startsWith("/admin/account-password"))
+      return "/admin/account-password";
+    if (pathname.startsWith("/admin/query-record"))
+      return "/admin/query-record";
+    if (pathname.startsWith("/admin/time-management"))
+      return "/admin/time-management";
+    if (pathname.startsWith("/admin/settings")) return "/admin/settings";
+    if (pathname.startsWith("/admin/approval")) return "/admin/approval";
+    return "/admin";
+  }, [location.pathname]);
+
+  const defaultOpenKeys = useMemo(() => {
+    if (selectedKey.startsWith("/admin/account")) return ["account"];
+    if (
+      selectedKey.startsWith("/admin/query") ||
+      selectedKey.startsWith("/admin/time")
+    )
+      return ["query"];
+    return [];
+  }, [selectedKey]);
 
   return (
     <Layout className={styles.commonLayout}>
-      {/* 左侧侧边栏（第二个文件的样式） */}
       <Sider
         width={200}
         collapsible
@@ -127,17 +152,15 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({
 
         <Menu
           mode="inline"
-          selectedKeys={[currentSelectedKey]}
-          defaultOpenKeys={["account"]}
+          selectedKeys={[selectedKey]}
+          defaultOpenKeys={defaultOpenKeys}
           className={styles.menu}
           items={menuItems}
-          onClick={handleMenuClick}
           inlineCollapsed={collapsed}
         />
       </Sider>
 
       <Layout>
-        {/* 顶部头部 */}
         <Header className={styles.header}>
           <div className={styles.systemName}>
             河南科技学院--入校登记系统v1.0.0
@@ -157,11 +180,12 @@ const SystemLayout: React.FC<SystemLayoutProps> = ({
           </div>
         </Header>
 
-        {/* 内容区域 */}
-        <Content className={styles.content}>{children}</Content>
+        <Content className={styles.content}>
+          <Outlet />
+        </Content>
       </Layout>
     </Layout>
   );
 };
 
-export default SystemLayout;
+export default memo(AdminLayout);

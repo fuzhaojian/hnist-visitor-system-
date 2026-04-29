@@ -5,21 +5,25 @@ import {
   SaveOutlined,
   RollbackOutlined,
 } from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 import styles from "./accountPsw.module.scss";
 import { useUserStore } from "@/stores/useUserStore";
 import { changePassword } from "@/api/modules/admin/manager";
 
-const AccountPasswordPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+const AccountPasswordPage: React.FC = () => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const { userInfo } = useUserStore();
+  const navigate = useNavigate();
 
   const handleSubmit = async () => {
     try {
       setLoading(true);
       const values = await form.validateFields();
-      
-      const res = await changePassword({ newPassword: values.newPassword }) as any;
+
+      const res = (await changePassword({
+        newPassword: values.newPassword,
+      })) as any;
       if (res.code === 200) {
         message.success("密码修改成功");
         form.resetFields();
@@ -38,12 +42,16 @@ const AccountPasswordPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     form.resetFields();
   };
 
+  const handleBack = () => {
+    navigate("/admin/account-list");
+  };
+
   if (!userInfo) {
     return (
       <Card className={styles.pageCard}>
         <div className={styles.emptyState}>
           <p>无法获取当前用户信息</p>
-          <Button type="primary" onClick={onBack}>
+          <Button type="primary" onClick={handleBack}>
             返回账号列表
           </Button>
         </div>
@@ -127,7 +135,7 @@ const AccountPasswordPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               <Button icon={<RollbackOutlined />} onClick={handleReset}>
                 重置
               </Button>
-              <Button onClick={onBack}>返回列表</Button>
+              <Button onClick={handleBack}>返回列表</Button>
             </Space>
           </Form.Item>
         </Form>

@@ -71,7 +71,7 @@ const AccountListPage: React.FC = () => {
     fetchData();
   };
 
-  const handleDelete = async (id: number, username: string) => {
+  const handleDelete = async (userId: number, username: string) => {
     if (username === "admin") {
       message.warning("超级管理员账号不能删除");
       return;
@@ -80,13 +80,15 @@ const AccountListPage: React.FC = () => {
       title: "确认删除",
       content: `确定要删除账号 "${username}" 吗？`,
       onOk: async () => {
-        setDisplayAccounts(displayAccounts.filter((item) => item.id !== id));
+        setDisplayAccounts(
+          displayAccounts.filter((item: any) => item.userId !== userId),
+        );
         message.success("删除成功");
       },
     });
   };
 
-  const handleEdit = (record: UserItem) => {
+  const handleEdit = (record: any) => {
     if (record.username === "admin") {
       message.warning("超级管理员账号信息不可修改");
       return;
@@ -102,11 +104,14 @@ const AccountListPage: React.FC = () => {
 
       if (editingAccount) {
         const newStatus = values.status;
-        await setBlacklist({ id: editingAccount.id, status: newStatus });
+        await setBlacklist({
+          id: (editingAccount as any).userId,
+          status: newStatus,
+        });
 
         setDisplayAccounts(
-          displayAccounts.map((item) =>
-            item.id === editingAccount.id
+          displayAccounts.map((item: any) =>
+            item.userId === (editingAccount as any).userId
               ? { ...item, status: newStatus }
               : item,
           ),
@@ -128,9 +133,9 @@ const AccountListPage: React.FC = () => {
   };
 
   const columns = [
-    { title: "ID", dataIndex: "id", key: "id", width: 80 },
+    { title: "ID", dataIndex: "userId", key: "userId", width: 80 },
     { title: "用户名", dataIndex: "username", key: "username", width: 150 },
-    { title: "手机号", dataIndex: "phone", key: "phone", width: 150 },
+    { title: "手机号", dataIndex: "mobile", key: "mobile", width: 150 },
     {
       title: "状态",
       dataIndex: "status",
@@ -148,7 +153,7 @@ const AccountListPage: React.FC = () => {
       title: "操作",
       key: "action",
       width: 150,
-      render: (_: any, record: UserItem) => (
+      render: (_: any, record: any) => (
         <Space size="small">
           <Button
             type="link"
@@ -163,7 +168,7 @@ const AccountListPage: React.FC = () => {
             size="small"
             danger
             icon={<DeleteOutlined />}
-            onClick={() => handleDelete(record.id, record.username)}
+            onClick={() => handleDelete(record.userId, record.username)}
           >
             删除
           </Button>
@@ -222,7 +227,7 @@ const AccountListPage: React.FC = () => {
         <Table
           columns={columns}
           dataSource={currentData}
-          rowKey={(record) => record.id || record.username}
+          rowKey={(record: any) => record.userId || record.username}
           loading={loading}
           pagination={false}
           bordered
@@ -253,7 +258,7 @@ const AccountListPage: React.FC = () => {
           <Form.Item name="username" label="用户名">
             <Input disabled />
           </Form.Item>
-          <Form.Item name="phone" label="手机号">
+          <Form.Item name="mobile" label="手机号">
             <Input disabled />
           </Form.Item>
           <Form.Item
