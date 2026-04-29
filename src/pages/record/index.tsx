@@ -400,28 +400,24 @@ const RecordPage: React.FC = () => {
     };
 
     // 删除记录
-    const handleDelete = (id: number) => {
+    const handleDelete = (id: string) => {
         console.log('点击删除，记录ID:', id);
         Modal.confirm({
             title: '确认删除',
             content: '确定要删除这条入校记录吗？删除后无法恢复',
-            onOk: () => {
+            onOk: async () => {
                 console.log('Modal onOk 被调用，ID:', id);
-                return new Promise(async (resolve, reject) => {
-                    try {
-                        console.log('开始调用删除接口，ID:', id);
-                        const res = await deleteUserRecord(id);
-                        console.log('删除接口返回:', res);
-                        message.success('删除成功');
-                        fetchList(); // 刷新列表
-                        resolve(undefined);
-                    } catch (err: any) {
-                        console.error('删除失败:', err);
-                        console.error('错误详情:', err.response?.data || err.message);
-                        message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
-                        reject(err);
-                    }
-                });
+                try {
+                    console.log('开始调用删除接口，ID:', id);
+                    await deleteUserRecord(id);
+                    message.success('删除成功');
+                    fetchList(); // 刷新列表
+                } catch (err: any) {
+                    console.error('删除失败:', err);
+                    console.error('错误详情:', err.response?.data || err.message);
+                    message.error('删除失败: ' + (err.response?.data?.msg || err.message || '请稍后重试'));
+                    throw err;
+                }
             },
         });
     };
