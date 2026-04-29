@@ -433,12 +433,12 @@ const RecordPage: React.FC = () => {
             title: '审批状态',
             dataIndex: 'status',
             key: 'status',
-            render: (status) => <StatusTag status={status} />,
+            render: (status: string | number) => <StatusTag status={status} />,
         },
         {
             title: '操作',
             key: 'action',
-            render: (_, record) => {
+            render: (_: unknown, record: UserItem) => {
                 console.log('渲染操作列，记录ID:', record.id, '记录:', record);
                 return (
                     <div style={{ display: 'flex', gap: '8px' }}>
