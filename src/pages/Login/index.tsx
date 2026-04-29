@@ -3,7 +3,7 @@ import { Form, Input, Button, message } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import styles from "./index.module.scss";
-import { ImageCaptcha } from "./components/ImageCaptcha";
+import { ImageCaptcha, RegisterModal } from "./components";
 import type { ImageCaptchaRef } from "./components/ImageCaptcha";
 import { loginApi } from "@/api/modules/login/login";
 import { useUserStore } from "@/stores/useUserStore";
@@ -14,10 +14,24 @@ function Login() {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [captchaCode, setCaptchaCode] = useState("");
+  const [registerOpen, setRegisterOpen] = useState(false);
   const captchaRef = useRef<ImageCaptchaRef>(null);
   const { setToken, setUserInfo, logout } = useUserStore();
 
   const handleLogin = async () => {
+    if (!captchaCode.trim()) {
+      message.warning("请输入验证码");
+      return;
+    }
+
+    const isValid = captchaRef.current?.verify(captchaCode);
+    if (!isValid) {
+      message.error("验证码错误，请重新输入");
+      captchaRef.current?.refresh();
+      setCaptchaCode("");
+      return;
+    }
+
     try {
       const values = await form.validateFields();
       setLoading(true);
@@ -25,20 +39,15 @@ function Login() {
       logout();
 
       const uuid = captchaRef.current?.getUuid() || crypto.randomUUID();
-      const captcha = captchaCode || "skip";
 
       const res = await loginApi({
         username: values.username,
         password: values.password,
         uuid,
-        captcha,
+        captcha: captchaCode,
       });
 
-      console.log("登录接口返回：", res);
-
-      const loginData = res;
-      console.log("loginData:", loginData);
-      console.log("userType:", loginData.userType);
+      const loginData = res.data || res;
 
       if (loginData && loginData.token) {
         message.success("登录成功");
@@ -63,9 +72,7 @@ function Login() {
           roles: isAdminUser ? ["管理员"] : ["普通用户"],
         });
 
-        const redirectPath = isAdminUser ? "/adminmanage" : "/user";
-        console.log("isAdmin:", isAdminUser);
-        console.log("准备跳转到：", redirectPath);
+        const redirectPath = isAdminUser ? "/admin" : "/user";
 
         setTimeout(() => {
           navigate(redirectPath, { replace: true });
@@ -77,7 +84,6 @@ function Login() {
         setCaptchaCode("");
       }
     } catch (error: any) {
-      console.error("登录错误：", error);
       const errorMsg =
         error?.msg ||
         error?.response?.data?.msg ||
@@ -124,8 +130,8 @@ function Login() {
               <Input
                 value={captchaCode}
                 onChange={(e) => setCaptchaCode(e.target.value)}
-                placeholder="请输入验证码（开发中可跳过）"
-                maxLength={6}
+                placeholder="请输入验证码"
+                maxLength={5}
               />
               <ImageCaptcha ref={captchaRef} />
             </div>
@@ -143,7 +149,18 @@ function Login() {
             </Button>
           </Form.Item>
         </Form>
+
+        <div className={styles.registerBtnWrapper}>
+          <Button type="link" onClick={() => setRegisterOpen(true)}>
+            新用户？注册账号
+          </Button>
+        </div>
       </div>
+
+      <RegisterModal
+        open={registerOpen}
+        onClose={() => setRegisterOpen(false)}
+      />
     </div>
   );
 }
