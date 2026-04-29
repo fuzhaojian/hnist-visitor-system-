@@ -125,30 +125,31 @@ const RecordPage: React.FC = () => {
 
             // 获取数据列表 - 支持多种数据结构
             let dataList = null;
+            const result = res as any;
 
             // 情况1: res.data.list (当前API返回的格式)
-            if (res?.data?.list && Array.isArray(res.data.list)) {
-                dataList = res.data.list;
+            if (result?.data?.list && Array.isArray(result.data.list)) {
+                dataList = result.data.list;
                 console.log('从 res.data.list 获取数据:', dataList.length, '条');
             }
             // 情况2: res.page.list
-            else if (res?.page?.list && Array.isArray(res.page.list)) {
-                dataList = res.page.list;
+            else if (result?.page?.list && Array.isArray(result.page.list)) {
+                dataList = result.page.list;
                 console.log('从 res.page.list 获取数据:', dataList.length, '条');
             }
             // 情况3: res.list
-            else if (res?.list && Array.isArray(res.list)) {
-                dataList = res.list;
+            else if (result?.list && Array.isArray(result.list)) {
+                dataList = result.list;
                 console.log('从 res.list 获取数据:', dataList.length, '条');
             }
             // 情况4: res 本身就是数组
-            else if (Array.isArray(res)) {
-                dataList = res;
+            else if (Array.isArray(result)) {
+                dataList = result;
                 console.log('从 res(数组) 获取数据:', dataList.length, '条');
             }
             // 情况5: res.data 是数组
-            else if (Array.isArray(res?.data)) {
-                dataList = res.data;
+            else if (Array.isArray(result?.data)) {
+                dataList = result.data;
                 console.log('从 res.data(数组) 获取数据:', dataList.length, '条');
             }
 
