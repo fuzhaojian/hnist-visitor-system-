@@ -1,24 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Card } from 'antd';
+import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import styles from './home.module.scss';
 import campus1 from '@/assets/images/OIP-C.we.jpg';
 import campus2 from '@/assets/images/OIP-C.web.jpg';
 import campus3 from '@/assets/images/OIP-C.jpg';
 
 const HomePage: React.FC = () => {
-    const [rotation, setRotation] = useState(0);
-    const [isAutoRotating, setIsAutoRotating] = useState(true);
-
-    // 自动旋转
-    useEffect(() => {
-        if (!isAutoRotating) return;
-
-        const interval = setInterval(() => {
-            setRotation(prev => prev + 0.5);
-        }, 30);
-
-        return () => clearInterval(interval);
-    }, [isAutoRotating]);
+    const [currentIndex, setCurrentIndex] = useState(0);
 
     const images = [
         { src: campus1, title: '校园风光' },
@@ -26,46 +15,81 @@ const HomePage: React.FC = () => {
         { src: campus3, title: '校园一角' },
     ];
 
-    // 计算每张图片的位置
-    const getImageStyle = (index: number) => {
-        const angle = (rotation + index * 120) % 360;
-        const radius = 280;
-        const radian = (angle * Math.PI) / 180;
+    // 获取图片索引（循环）
+    const getImageIndex = (offset: number) => {
+        return (currentIndex + offset + images.length) % images.length;
+    };
 
-        return {
-            transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
-        };
+    // 自动轮播
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setCurrentIndex((prev) => (prev + 1) % images.length);
+        }, 4000);
+        return () => clearInterval(interval);
+    }, [images.length]);
+
+    const goToPrev = () => {
+        setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+    };
+
+    const goToNext = () => {
+        setCurrentIndex((prev) => (prev + 1) % images.length);
     };
 
     return (
         <div>
-            {/* 3D旋转画廊 */}
-            <div
-                className={styles.galleryContainer}
-                onMouseEnter={() => setIsAutoRotating(false)}
-                onMouseLeave={() => setIsAutoRotating(true)}
-            >
-                <div className={styles.gallery3D}>
-                    {images.map((img, index) => (
-                        <div
-                            key={index}
-                            className={styles.galleryItem}
-                            style={getImageStyle(index)}
-                        >
-                            <img
-                                src={img.src}
-                                alt={img.title}
-                                className={styles.galleryImg}
-                            />
-                            <div className={styles.galleryTitle}>{img.title}</div>
-                        </div>
-                    ))}
+            {/* 三图轮播画廊 */}
+            <div className={styles.carouselContainer}>
+                {/* 左侧按钮 */}
+                <button className={styles.navButton} onClick={goToPrev}>
+                    <LeftOutlined />
+                </button>
+
+                {/* 图片容器 */}
+                <div className={styles.carouselImages}>
+                    {/* 左图 */}
+                    <div className={styles.carouselItemLeft}>
+                        <img
+                            src={images[getImageIndex(-1)].src}
+                            alt={images[getImageIndex(-1)].title}
+                            className={styles.carouselImg}
+                        />
+                    </div>
+
+                    {/* 中图（主图） */}
+                    <div className={styles.carouselItemCenter}>
+                        <img
+                            src={images[currentIndex].src}
+                            alt={images[currentIndex].title}
+                            className={styles.carouselImgCenter}
+                        />
+                        <div className={styles.carouselTitle}>{images[currentIndex].title}</div>
+                    </div>
+
+                    {/* 右图 */}
+                    <div className={styles.carouselItemRight}>
+                        <img
+                            src={images[getImageIndex(1)].src}
+                            alt={images[getImageIndex(1)].title}
+                            className={styles.carouselImg}
+                        />
+                    </div>
                 </div>
 
-                {/* 中心装饰 */}
-                <div className={styles.galleryCenter}>
-                    <div className={styles.centerRing}></div>
-                    <div className={styles.centerDot}></div>
+                {/* 右侧按钮 */}
+                <button className={styles.navButton} onClick={goToNext}>
+                    <RightOutlined />
+                </button>
+
+                {/* 指示器 */}
+                <div className={styles.dots}>
+                    {images.map((_, index) => (
+                        <button
+                            key={index}
+                            className={`${styles.dot} ${currentIndex === index ? styles.active : ''}`}
+                            onClick={() => setCurrentIndex(index)}
+                        />
+                    ))}
                 </div>
             </div>
 
