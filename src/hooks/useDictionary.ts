@@ -1,7 +1,11 @@
 import { useCallback, useMemo } from 'react'
-import { getDictItems } from '@/api/modules/platform'
 import { queryKeys } from '@/hooks/query'
 import { useQuery } from '@tanstack/react-query'
+import type { DictItem } from '@/types'
+
+async function getDictItems(dictType: string): Promise<DictItem[]> {
+  return []
+}
 
 /**
  * 数据字典 Hook

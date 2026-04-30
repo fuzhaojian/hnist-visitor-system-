@@ -5,7 +5,6 @@ export const ROUTE_PATH = {
   LOGIN: '/login',
   ROOT: '/',
   DASHBOARD: '/',
-  TENANT: '/tenant',
   SYSTEM: '/system',
 } as const
 

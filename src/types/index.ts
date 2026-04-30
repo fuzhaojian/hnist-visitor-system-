@@ -32,40 +32,120 @@ export interface User {
   updatedAt?: string
 }
 
-// 平台类型
-export interface Platform {
+// ==================== 登录认证 ====================
+
+export interface LoginParams {
+  username: string
+  password: string
+}
+
+export interface LoginResult {
+  token: string
+  saasName: string
+  permissions: string[]
+  userInfo: {
+    id: number
+    username: string
+    nickname: string
+    avatar?: string
+    roles?: string[]
+    phone?: string
+    email?: string
+  }
+}
+
+// ==================== 系统管理 ====================
+
+export interface Role {
   id: number
   name: string
   code: string
-  icon?: string
   description?: string
-  path: string
-}
-
-// 商户类型
-export interface Tenant {
-  id: number
-  name: string
-  code?: string
+  menuIds?: number[]
+  deptIds?: number[]
   status: number
-  contact?: string
-  phone?: string
-  email?: string
-  address?: string
-  createdAt?: string
+  createdAt: string
   updatedAt?: string
 }
 
-// 平台域类型
-export * from './platform/auth'
-export * from './platform/system'
-export * from './platform/tenant'
-export * from './platform/message'
-export * from './platform/dictionary'
+export interface RoleParams extends PageParams {
+  name?: string
+  code?: string
+  status?: number
+}
 
-// 租户域类型
-export * from './tenant/order'
-export * from './tenant/product'
-export * from './tenant/setting'
-export * from './tenant/dashboard'
-export * from './tenant/auth'
+export interface Menu {
+  id: number
+  parentId: number
+  name: string
+  path?: string
+  icon?: string
+  component?: string
+  permission?: string
+  type: number
+  sort: number
+  visible: number
+  status: number
+  children?: Menu[]
+  createdAt: string
+  updatedAt?: string
+}
+
+export interface Dept {
+  id: number
+  parentId: number
+  name: string
+  sort: number
+  status: number
+  children?: Dept[]
+}
+
+// ==================== 消息通知 ====================
+
+export type MessageType = 'announcement' | 'notification' | 'message'
+
+export type MessagePriority = 'normal' | 'important' | 'urgent'
+
+export interface Message {
+  id: number
+  title: string
+  content: string
+  type: MessageType
+  priority: MessagePriority
+  senderId: number
+  senderName: string
+  senderAvatar?: string
+  isRead: boolean
+  createdAt: string
+}
+
+export interface MessageListParams extends PageParams {
+  type?: MessageType
+  isRead?: number
+  keyword?: string
+}
+
+export interface UnreadCount {
+  total: number
+  announcement: number
+  notification: number
+  message: number
+}
+
+// ==================== 字典 ====================
+
+export interface DictType {
+  id: number
+  code: string
+  name: string
+  remark?: string
+}
+
+export interface DictItem {
+  id: number
+  dictType: string
+  value: string | number
+  label: string
+  color?: string
+  sort?: number
+}

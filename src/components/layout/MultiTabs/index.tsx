@@ -5,18 +5,11 @@ import type { MenuProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/stores'
 import { useShallow } from 'zustand/react/shallow'
-import { getPlatformMenuLabelByPath, getTenantMenuLabelByPath } from '@/config/routes'
 import './index.css'
 
-/** 判断当前路径属于哪套后台 */
-const isTenantAdminPath = (path: string) => path.startsWith('/tenant-admin/')
-
-/** 获取当前后台的首页路径 */
 const getHomePath = (path: string) => {
-  if (isTenantAdminPath(path)) {
-    const match = path.match(/^\/tenant-admin\/[^/]+/)
-    return match ? match[0] : path
-  }
+  if (path.startsWith('/admin')) return '/admin'
+  if (path.startsWith('/user')) return '/user'
   return '/'
 }
 
@@ -49,35 +42,27 @@ export const MultiTabs: React.FC = () => {
     setActiveTabKey: s.setActiveTabKey,
   })))
 
-  const isTenant = isTenantAdminPath(location.pathname)
   const homePath = getHomePath(location.pathname)
-  const scope = isTenant ? homePath : '/'
+  const scope = homePath
 
   const getTabLabel = useCallback((tabKey: string) => {
-    if (isTenantAdminPath(tabKey)) {
-      return getTenantMenuLabelByPath(tabKey)
-    }
-    return getPlatformMenuLabelByPath(tabKey)
-  }, [locale])
+    const tab = tabs.find((t) => t.key === tabKey)
+    return tab?.label || tabKey
+  }, [tabs])
 
   const filteredTabs = useMemo(
-    () => isTenant
-      ? tabs.filter((t) => t.key.startsWith(homePath))
-      : tabs.filter((t) => !isTenantAdminPath(t.key)),
-    [tabs, isTenant, homePath]
+    () => tabs.filter((t) => t.key.startsWith(homePath)),
+    [tabs, homePath]
   )
 
   useEffect(() => {
-    const label = isTenant
-      ? getTenantMenuLabelByPath(location.pathname)
-      : getPlatformMenuLabelByPath(location.pathname)
     addTab({
       key: location.pathname,
-      label,
+      label: location.pathname,
       closable: location.pathname !== homePath,
     })
     setActiveTabKey(location.pathname)
-  }, [location.pathname, addTab, setActiveTabKey, isTenant, homePath])
+  }, [location.pathname, addTab, setActiveTabKey, homePath])
 
   const handleTabChange = useCallback(
     (key: string) => {

@@ -10,7 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useAppStore, useUserStore } from '@/stores'
 import { useShallow } from 'zustand/react/shallow'
-import { logout } from '@/api/modules/platform'
+import { logoutApi } from '@/api/modules/login/login'
 import { removeUserInfo, getUserInfo } from '@/utils/storage'
 import { broadcastAuthEvent, onAuthEvent } from '@/utils/authChannel'
 import { MultiTabs } from '../MultiTabs'
@@ -153,7 +153,7 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
 
   const handleLogout = useCallback(async () => {
     try {
-      await logout()
+      await logoutApi()
     } catch (e) {
       console.warn('[BaseLayout] logout API failed:', e)
     }
