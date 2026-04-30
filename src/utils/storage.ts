@@ -16,6 +16,7 @@ export function setUserInfo<T>(info: T): void {
   localStorage.setItem(USER_INFO_KEY, JSON.stringify(info))
 }
 
+<<<<<<< HEAD
 export function setToken(token: string): void {
   const userStorage = localStorage.getItem(USER_STORAGE_KEY)
   if (!userStorage) return
@@ -28,6 +29,8 @@ export function setToken(token: string): void {
   }
 }
 
+=======
+>>>>>>> fuzhaojian
 export function removeUserInfo(): void {
   localStorage.removeItem(USER_INFO_KEY)
 }

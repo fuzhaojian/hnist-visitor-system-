@@ -1,12 +1,25 @@
 import { useState } from 'react'
+<<<<<<< HEAD
 import { Card, Form, Input, InputNumber, Button, DatePicker, message, Space, Typography, Row, Col, TimePicker } from 'antd'
 import { UserOutlined, PhoneOutlined, CalendarOutlined, ClockCircleOutlined, TeamOutlined, CarOutlined } from '@ant-design/icons'
+=======
+import { Card, Form, Input, InputNumber, Button, DatePicker, Select, message, Space, Typography, Row, Col, TimePicker } from 'antd'
+import { UserOutlined, PhoneOutlined, CalendarOutlined, ClockCircleOutlined, TeamOutlined, CarOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+>>>>>>> fuzhaojian
 import dayjs from 'dayjs'
 import { submitApplication } from '@/api/modules/user/application'
 
 const { Title } = Typography
+<<<<<<< HEAD
 
 const ApplyPage = () => {
+=======
+const { Option } = Select
+
+const ApplyPage = () => {
+  const { t } = useTranslation('common')
+>>>>>>> fuzhaojian
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(false)
 

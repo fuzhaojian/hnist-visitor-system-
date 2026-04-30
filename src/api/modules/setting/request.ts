@@ -6,6 +6,12 @@ import { broadcastAuthEvent } from '@/utils/authChannel'
 import i18n from '@/locales'
 import type { ApiResponse } from '@/types'
 
+<<<<<<< HEAD
+=======
+// 测试用的固定 token（当真实后端接口需要时使用）
+const TEST_TOKEN = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI1IiwiaWF0IjoxNzc3MDgxNTAzLCJleHAiOjE3Nzc2ODYzMDN9.Kxcn23D3cjM4Ix9eX01SxmXlAyoVp3RURnwJFmB9mQmIkZ59ee4X9p0Gjj8xVgXYVp7HNZYfYKaUh3kvyNN9XQ'
+
+>>>>>>> fuzhaojian
 const AUTH_ENDPOINTS = [
   '/sys/login',
   '/sys/logout',
@@ -38,7 +44,12 @@ service.interceptors.request.use(
   (config) => {
     config.headers = config.headers ?? {}
 
+<<<<<<< HEAD
     const token = getToken()
+=======
+    // 优先使用存储的 token，没有的话使用测试 token
+    const token = getToken() || TEST_TOKEN
+>>>>>>> fuzhaojian
     if (token) {
       config.headers.token = token
     }
@@ -59,6 +70,10 @@ service.interceptors.response.use(
 
     const { code, msg, data } = res as ApiResponse
 
+<<<<<<< HEAD
+=======
+    // 同时支持 renren-fast (code === 0) 和 mock (code === 200)
+>>>>>>> fuzhaojian
     if (code === 0 || code === 200) {
       return data
     }

@@ -26,11 +26,14 @@ const queryClient = new QueryClient({
 // 其他环境使用 BrowserRouter 获得更好的 URL
 const Router = import.meta.env.MODE === 'demo' ? HashRouter : BrowserRouter
 
+<<<<<<< HEAD
 const routerFuture = {
   v7_startTransition: true,
   v7_relativeSplatPath: true,
 }
 
+=======
+>>>>>>> fuzhaojian
 async function bootstrap() {
   // 非 dev 模式且未配置真实后端时，启用 MSW mock（dev 由 vite-plugin-mock 在 Node 层处理）
   if (!import.meta.env.DEV && !import.meta.env.VITE_API_BASE_URL) {
@@ -41,7 +44,11 @@ async function bootstrap() {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+<<<<<<< HEAD
         <Router basename={import.meta.env.MODE === 'demo' ? undefined : import.meta.env.VITE_BASE_PATH} future={routerFuture}>
+=======
+        <Router basename={import.meta.env.MODE === 'demo' ? undefined : import.meta.env.VITE_BASE_PATH}>
+>>>>>>> fuzhaojian
           <App />
         </Router>
       </ThemeProvider>

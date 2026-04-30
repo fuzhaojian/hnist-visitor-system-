@@ -120,7 +120,11 @@ const RecordPage: React.FC = () => {
                 };
 
             console.log('发送的查询参数:', queryParams);
+<<<<<<< HEAD
             const res: any = await getUserRecordList(queryParams);
+=======
+            const res = await getUserRecordList(queryParams);
+>>>>>>> fuzhaojian
             console.log('后端返回数据:', res);
 
             // 获取数据列表 - 支持多种数据结构
@@ -424,7 +428,11 @@ const RecordPage: React.FC = () => {
 
     // 表格列配置
     const columns = [
+<<<<<<< HEAD
         { title: '姓名', dataIndex: 'name', key: 'name' },
+=======
+        { title: '姓名', dataIndex: 'realName', key: 'realName' },
+>>>>>>> fuzhaojian
         { title: '记录编号', dataIndex: 'recordNo', key: 'recordNo' },
         { title: '手机号', dataIndex: 'phone', key: 'phone' },
         { title: '进校时间', dataIndex: 'inTime', key: 'inTime' },

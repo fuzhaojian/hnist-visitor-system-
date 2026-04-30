@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+<<<<<<< HEAD
 
 interface UnreadCount {
   total: number
@@ -6,6 +7,9 @@ interface UnreadCount {
   notification: number
   message: number
 }
+=======
+import type { UnreadCount } from '@/types/platform/message'
+>>>>>>> fuzhaojian
 
 interface MessageState {
   unreadCount: UnreadCount

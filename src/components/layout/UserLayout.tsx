@@ -1,8 +1,14 @@
 import { memo, useMemo } from 'react'
 import { Layout, Menu, Avatar, Dropdown, message } from 'antd'
+<<<<<<< HEAD
 import { UserOutlined, HomeOutlined, FormOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useUserStore } from '@/stores'
+=======
+import { UserOutlined, HomeOutlined, FormOutlined, UnorderedListOutlined, LogoutOutlined } from '@ant-design/icons'
+import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { useUserStore, useAppStore } from '@/stores'
+>>>>>>> fuzhaojian
 import { useTranslation } from 'react-i18next'
 import { logoutApi } from '@/api/modules/login/login'
 
@@ -12,6 +18,10 @@ const UserLayout = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const { userInfo, logout } = useUserStore()
+<<<<<<< HEAD
+=======
+  const { setSystemName } = useAppStore()
+>>>>>>> fuzhaojian
   const { t } = useTranslation('common')
 
   const menuItems = [

@@ -5,8 +5,26 @@ import type { MenuProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/stores'
 import { useShallow } from 'zustand/react/shallow'
+<<<<<<< HEAD
 import './index.css'
 
+=======
+import { getPlatformMenuLabelByPath, getTenantMenuLabelByPath } from '@/config/routes'
+import './index.css'
+
+/** 判断当前路径属于哪套后台 */
+const isTenantAdminPath = (path: string) => path.startsWith('/tenant-admin/')
+
+/** 获取当前后台的首页路径 */
+const getHomePath = (path: string) => {
+  if (isTenantAdminPath(path)) {
+    const match = path.match(/^\/tenant-admin\/[^/]+/)
+    return match ? match[0] : path
+  }
+  return '/'
+}
+
+>>>>>>> fuzhaojian
 export const MultiTabs: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
@@ -17,6 +35,10 @@ export const MultiTabs: React.FC = () => {
     activeTabKey,
     showTabs,
     tabStyle,
+<<<<<<< HEAD
+=======
+    locale,
+>>>>>>> fuzhaojian
     addTab,
     removeTab,
     removeOtherTabs,
@@ -27,6 +49,10 @@ export const MultiTabs: React.FC = () => {
     activeTabKey: s.activeTabKey,
     showTabs: s.showTabs,
     tabStyle: s.tabStyle,
+<<<<<<< HEAD
+=======
+    locale: s.locale,
+>>>>>>> fuzhaojian
     addTab: s.addTab,
     removeTab: s.removeTab,
     removeOtherTabs: s.removeOtherTabs,
@@ -34,6 +60,7 @@ export const MultiTabs: React.FC = () => {
     setActiveTabKey: s.setActiveTabKey,
   })))
 
+<<<<<<< HEAD
   const homePath = '/user'
 
   const filteredTabs = useMemo(
@@ -53,13 +80,41 @@ export const MultiTabs: React.FC = () => {
 
   useEffect(() => {
     const label = getTabLabel(location.pathname)
+=======
+  const isTenant = isTenantAdminPath(location.pathname)
+  const homePath = getHomePath(location.pathname)
+  const scope = isTenant ? homePath : '/'
+
+  const getTabLabel = useCallback((tabKey: string) => {
+    if (isTenantAdminPath(tabKey)) {
+      return getTenantMenuLabelByPath(tabKey)
+    }
+    return getPlatformMenuLabelByPath(tabKey)
+  }, [locale])
+
+  const filteredTabs = useMemo(
+    () => isTenant
+      ? tabs.filter((t) => t.key.startsWith(homePath))
+      : tabs.filter((t) => !isTenantAdminPath(t.key)),
+    [tabs, isTenant, homePath]
+  )
+
+  useEffect(() => {
+    const label = isTenant
+      ? getTenantMenuLabelByPath(location.pathname)
+      : getPlatformMenuLabelByPath(location.pathname)
+>>>>>>> fuzhaojian
     addTab({
       key: location.pathname,
       label,
       closable: location.pathname !== homePath,
     })
     setActiveTabKey(location.pathname)
+<<<<<<< HEAD
   }, [location.pathname, addTab, setActiveTabKey, getTabLabel])
+=======
+  }, [location.pathname, addTab, setActiveTabKey, isTenant, homePath])
+>>>>>>> fuzhaojian
 
   const handleTabChange = useCallback(
     (key: string) => {
@@ -110,7 +165,11 @@ export const MultiTabs: React.FC = () => {
         label: t('closeOthers'),
         onClick: ({ domEvent }) => {
           domEvent.stopPropagation()
+<<<<<<< HEAD
           removeOtherTabs(tabKey, '/user')
+=======
+          removeOtherTabs(tabKey, scope)
+>>>>>>> fuzhaojian
           navigate(tabKey)
         },
       },
@@ -119,12 +178,20 @@ export const MultiTabs: React.FC = () => {
         label: t('closeAll'),
         onClick: ({ domEvent }) => {
           domEvent.stopPropagation()
+<<<<<<< HEAD
           removeAllTabs('/user', homePath)
+=======
+          removeAllTabs(scope, homePath)
+>>>>>>> fuzhaojian
           navigate(homePath)
         },
       },
     ],
+<<<<<<< HEAD
     [removeTab, removeOtherTabs, removeAllTabs, navigate, location.pathname, t]
+=======
+    [removeTab, removeOtherTabs, removeAllTabs, navigate, location.pathname, homePath, scope, t]
+>>>>>>> fuzhaojian
   )
 
   if (!showTabs) return null

@@ -19,6 +19,7 @@ function Login() {
   const { setToken, setUserInfo, logout } = useUserStore();
 
   const handleLogin = async () => {
+<<<<<<< HEAD
     if (!captchaCode.trim()) {
       message.warning("请输入验证码");
       return;
@@ -32,6 +33,8 @@ function Login() {
       return;
     }
 
+=======
+>>>>>>> fuzhaojian
     try {
       const values = await form.validateFields();
       setLoading(true);
@@ -39,15 +42,30 @@ function Login() {
       logout();
 
       const uuid = captchaRef.current?.getUuid() || crypto.randomUUID();
+<<<<<<< HEAD
+=======
+      const captcha = captchaCode || "skip";
+>>>>>>> fuzhaojian
 
       const res = await loginApi({
         username: values.username,
         password: values.password,
         uuid,
+<<<<<<< HEAD
         captcha: captchaCode,
       });
 
       const loginData = res.data || res;
+=======
+        captcha,
+      });
+
+      console.log("登录接口返回：", res);
+
+      const loginData = res.data || res;
+      console.log("loginData:", loginData);
+      console.log("userType:", loginData.userType);
+>>>>>>> fuzhaojian
 
       if (loginData && loginData.token) {
         message.success("登录成功");
@@ -72,7 +90,13 @@ function Login() {
           roles: isAdminUser ? ["管理员"] : ["普通用户"],
         });
 
+<<<<<<< HEAD
         const redirectPath = isAdminUser ? "/admin" : "/user";
+=======
+        const redirectPath = isAdminUser ? "/adminmanage" : "/user";
+        console.log("isAdmin:", isAdminUser);
+        console.log("准备跳转到：", redirectPath);
+>>>>>>> fuzhaojian
 
         setTimeout(() => {
           navigate(redirectPath, { replace: true });
@@ -84,6 +108,10 @@ function Login() {
         setCaptchaCode("");
       }
     } catch (error: any) {
+<<<<<<< HEAD
+=======
+      console.error("登录错误：", error);
+>>>>>>> fuzhaojian
       const errorMsg =
         error?.msg ||
         error?.response?.data?.msg ||
@@ -130,8 +158,13 @@ function Login() {
               <Input
                 value={captchaCode}
                 onChange={(e) => setCaptchaCode(e.target.value)}
+<<<<<<< HEAD
                 placeholder="请输入验证码"
                 maxLength={5}
+=======
+                placeholder="请输入验证码（开发中可跳过）"
+                maxLength={6}
+>>>>>>> fuzhaojian
               />
               <ImageCaptcha ref={captchaRef} />
             </div>
