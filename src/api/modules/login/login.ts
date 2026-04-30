@@ -11,7 +11,7 @@ interface RegisterParams {
   username: string;
   password: string;
   confirmPassword: string;
-  phone: string;
+  mobile: string;
   email: string;
   gender: number;
   uuid: string;

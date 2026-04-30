@@ -5,7 +5,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
 
-const BASE_URL = "http://127.0.0.1:4523/m1/8117951-7875049-default";
+const BASE_URL = "/";
 
 const request: AxiosInstance = axios.create({
   baseURL: BASE_URL,

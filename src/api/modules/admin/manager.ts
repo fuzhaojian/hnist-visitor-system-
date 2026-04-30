@@ -64,6 +64,10 @@ export const setBlacklist = (data: BlacklistParams) => {
   return post<{ code: number; msg: string }>("/admin/manager/blacklist", data);
 };
 
+export const deleteUser = (id: number) => {
+  return del<{ code: number; msg: string }>(`/admin/user/delete/${id}`);
+};  
+
 export const changePassword = (data: ChangePasswordParams) => {
   return post<{ code: number; msg: string }>("/sys/password", data);
 };

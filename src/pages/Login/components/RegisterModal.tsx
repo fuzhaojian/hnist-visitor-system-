@@ -40,7 +40,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
         username: values.username,
         password: values.password,
         confirmPassword: values.confirmPassword,
-        phone: values.phone || "",
+        mobile: values.mobile || "",
         email: values.email || "",
         gender: values.gender ?? 0,
         uuid,
@@ -123,7 +123,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
           <Input prefix={<MailOutlined />} placeholder="邮箱" />
         </Form.Item>
 
-        <Form.Item name="phone">
+        <Form.Item name="mobile">
           <Input prefix={<PhoneOutlined />} placeholder="手机号" />
         </Form.Item>
 

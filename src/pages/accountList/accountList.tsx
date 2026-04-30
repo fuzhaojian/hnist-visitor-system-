@@ -22,6 +22,7 @@ import styles from "./accountList.module.scss";
 import {
   getUserList,
   setBlacklist,
+  deleteUser,
   type UserItem,
 } from "@/api/modules/admin/manager";
 
@@ -80,10 +81,16 @@ const AccountListPage: React.FC = () => {
       title: "确认删除",
       content: `确定要删除账号 "${username}" 吗？`,
       onOk: async () => {
-        setDisplayAccounts(
-          displayAccounts.filter((item: any) => item.userId !== userId),
-        );
-        message.success("删除成功");
+        try {
+          await deleteUser(userId);
+          setDisplayAccounts(
+            displayAccounts.filter((item: any) => item.userId !== userId),
+          );
+          message.success("删除成功");
+        } catch (error) {
+          console.error("删除失败:", error);
+          message.error("删除失败，请稍后重试");
+        }
       },
     });
   };
@@ -104,23 +111,24 @@ const AccountListPage: React.FC = () => {
 
       if (editingAccount) {
         const newStatus = values.status;
+        const userId = (editingAccount as any).userId;
+
         await setBlacklist({
-          id: (editingAccount as any).userId,
+          id: userId,
           status: newStatus,
         });
 
         setDisplayAccounts(
           displayAccounts.map((item: any) =>
-            item.userId === (editingAccount as any).userId
-              ? { ...item, status: newStatus }
-              : item,
+            item.userId === userId ? { ...item, status: newStatus } : item,
           ),
         );
       }
       setEditModalVisible(false);
       message.success("修改成功");
     } catch (error) {
-      console.error("表单验证失败:", error);
+      console.error("操作失败:", error);
+      message.error("修改失败，请稍后重试");
     }
   };
 
