@@ -1,18 +1,6 @@
 /* 使用 CSS 变量，保持 @import 语法 */
 @import '@/config/styles/variables.scss';
 
-<<<<<<< HEAD
-.carousel {
-    margin-bottom: var(--spacing-lg);
-    border-radius: var(--border-radius-base);
-    overflow: hidden;
-}
-
-.carouselImg {
-    width: 100%;
-    height: 300px;
-    object-fit: cover;
-=======
 /* 3D画廊容器 */
 .galleryContainer {
     perspective: 1200px;
@@ -139,17 +127,13 @@
     border-radius: 50%;
     bottom: -50px;
     left: -50px;
->>>>>>> fuzhaojian
 }
 
 .functionCard {
     background-color: var(--color-bg-card);
     padding: var(--spacing-lg);
-<<<<<<< HEAD
-=======
     border-radius: var(--border-radius-lg);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
->>>>>>> fuzhaojian
 }
 
 .functionTitle {
@@ -158,18 +142,12 @@
     color: var(--color-primary);
     margin-bottom: var(--spacing-lg);
     padding-bottom: var(--spacing-sm);
-<<<<<<< HEAD
-    border-bottom: 1px solid var(--color-border);
-=======
     border-bottom: 2px solid var(--color-primary);
     display: inline-block;
->>>>>>> fuzhaojian
 }
 
 .functionItem {
     margin-bottom: var(--spacing-lg);
-<<<<<<< HEAD
-=======
     padding: var(--spacing-md);
     background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
     border-radius: var(--border-radius-base);
@@ -180,33 +158,21 @@
         transform: translateX(5px);
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     }
->>>>>>> fuzhaojian
 
     h3 {
         font-size: var(--font-size-base);
         font-weight: 600;
         margin-bottom: var(--spacing-sm);
-<<<<<<< HEAD
-=======
         color: var(--color-text-primary);
->>>>>>> fuzhaojian
     }
 
     ul {
         padding-left: var(--spacing-lg);
-<<<<<<< HEAD
-=======
         margin: 0;
->>>>>>> fuzhaojian
 
         li {
             margin-bottom: var(--spacing-sm);
             color: var(--color-text-secondary);
-<<<<<<< HEAD
-        }
-    }
-}
-=======
             position: relative;
             
             &::marker {
@@ -215,4 +181,3 @@
         }
     }
 }
->>>>>>> fuzhaojian

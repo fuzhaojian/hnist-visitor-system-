@@ -10,10 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useAppStore, useUserStore } from '@/stores'
 import { useShallow } from 'zustand/react/shallow'
-<<<<<<< HEAD
-=======
 import { logout } from '@/api/modules/platform'
->>>>>>> fuzhaojian
 import { removeUserInfo, getUserInfo } from '@/utils/storage'
 import { broadcastAuthEvent, onAuthEvent } from '@/utils/authChannel'
 import { MultiTabs } from '../MultiTabs'
@@ -155,14 +152,11 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
   }, [userInfo, setStoreUserInfo])
 
   const handleLogout = useCallback(async () => {
-<<<<<<< HEAD
-=======
     try {
       await logout()
     } catch (e) {
       console.warn('[BaseLayout] logout API failed:', e)
     }
->>>>>>> fuzhaojian
     broadcastAuthEvent('logout')
     storeLogout()
     removeUserInfo()

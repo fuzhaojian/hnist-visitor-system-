@@ -9,11 +9,7 @@
     "build:demo": "tsc && vite build --mode demo",
     "preview": "vite preview",
     "preview:demo": "vite build --mode demo --base / && vite preview",
-<<<<<<< HEAD
-    "lint": "eslint . --report-unused-disable-directives --max-warnings 0"
-=======
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0"
->>>>>>> fuzhaojian
   },
   "dependencies": {
     "@ant-design/icons": "^5.5.2",

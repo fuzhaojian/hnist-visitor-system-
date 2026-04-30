@@ -1,23 +1,3 @@
-<<<<<<< HEAD
-import { useState } from 'react'
-import { Popover, Tooltip, Grid } from 'antd'
-import { BellOutlined } from '@ant-design/icons'
-import { useTranslation } from 'react-i18next'
-import { useMessageStore } from '@/stores'
-import { ActionIcon } from '../ActionIcon'
-import './NotificationBell.css'
-
-export const NotificationBell: React.FC = () => {
-  const { t: tCommon } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const screens = Grid.useBreakpoint()
-  const isMobile = !screens.md
-  const { unreadCount } = useMessageStore()
-
-  const content = (
-    <div style={{ padding: '12px 0', textAlign: 'center', color: 'rgba(0,0,0,0.45)' }}>
-      暂无新消息
-=======
 import { useState, useCallback } from 'react'
 import { usePolling } from '@/hooks'
 import { useNavigate } from 'react-router-dom'
@@ -201,7 +181,6 @@ export const NotificationBell: React.FC = () => {
           {t('common:viewAll')}
         </Button>
       </div>
->>>>>>> fuzhaojian
     </div>
   )
 
@@ -210,11 +189,7 @@ export const NotificationBell: React.FC = () => {
       content={content}
       trigger="click"
       open={open}
-<<<<<<< HEAD
-      onOpenChange={setOpen}
-=======
       onOpenChange={handleOpenChange}
->>>>>>> fuzhaojian
       placement="bottomRight"
       arrow={false}
       rootClassName="notification-bell-popover"

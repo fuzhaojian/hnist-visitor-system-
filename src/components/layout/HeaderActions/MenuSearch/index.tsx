@@ -3,11 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Modal, Input, Tooltip, Grid, theme as antTheme } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-<<<<<<< HEAD
-import { type MenuItem } from '@/config/routes'
-=======
 import { type MenuItem, getPlatformMenuItems } from '@/config/routes'
->>>>>>> fuzhaojian
 import { ActionIcon } from '../ActionIcon'
 
 // 将嵌套菜单扁平化为可搜索列表
@@ -35,11 +31,7 @@ export const MenuSearch: React.FC<MenuSearchProps> = ({ menuItems, basePath = ''
   const isMobile = !screens.md
 
   const flatMenuItems = useMemo(
-<<<<<<< HEAD
-    () => flattenMenuItems(menuItems || [], basePath),
-=======
     () => flattenMenuItems(menuItems || getPlatformMenuItems(), basePath),
->>>>>>> fuzhaojian
     [menuItems, basePath]
   )
 

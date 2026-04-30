@@ -1,31 +1,11 @@
-<<<<<<< HEAD
-import React from 'react';
-import { Card, Carousel } from 'antd';
-=======
 import React, { useState, useEffect } from 'react';
 import { Card } from 'antd';
->>>>>>> fuzhaojian
 import styles from './home.module.scss';
 import campus1 from '@/assets/images/OIP-C.we.jpg';
 import campus2 from '@/assets/images/OIP-C.web.jpg';
 import campus3 from '@/assets/images/OIP-C.jpg';
 
 const HomePage: React.FC = () => {
-<<<<<<< HEAD
-    return (
-        <div>
-            <Carousel autoplay className={styles.carousel}>
-                <div>
-                    <img src={campus1} alt="校园风景1" className={styles.carouselImg} />
-                </div>
-                <div>
-                    <img src={campus2} alt="校园风景2" className={styles.carouselImg} />
-                </div>
-                <div>
-                    <img src={campus3} alt="校园风景3" className={styles.carouselImg} />
-                </div>
-            </Carousel>
-=======
     const [rotation, setRotation] = useState(0);
     const [isAutoRotating, setIsAutoRotating] = useState(true);
 
@@ -88,7 +68,6 @@ const HomePage: React.FC = () => {
                     <div className={styles.centerDot}></div>
                 </div>
             </div>
->>>>>>> fuzhaojian
 
             <Card className={styles.functionCard}>
                 <h2 className={styles.functionTitle}>系统功能说明</h2>
@@ -139,8 +118,4 @@ const HomePage: React.FC = () => {
     );
 };
 
-<<<<<<< HEAD
 export default HomePage;
-=======
-export default HomePage;
->>>>>>> fuzhaojian

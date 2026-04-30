@@ -1,35 +1,23 @@
-<<<<<<< HEAD
-=======
 // 分页参数
->>>>>>> fuzhaojian
 export interface PageParams {
   pageNum?: number
   pageSize?: number
 }
 
-<<<<<<< HEAD
-=======
 // 分页结果
->>>>>>> fuzhaojian
 export interface PageResult<T> {
   list: T[]
   total: number
 }
 
-<<<<<<< HEAD
-=======
 // API 响应结构
->>>>>>> fuzhaojian
 export interface ApiResponse<T = any> {
   code: number
   data: T
   msg: string
 }
 
-<<<<<<< HEAD
-=======
 // 用户类型
->>>>>>> fuzhaojian
 export interface User {
   id: number
   username: string
@@ -44,10 +32,7 @@ export interface User {
   updatedAt?: string
 }
 
-<<<<<<< HEAD
-=======
 // 平台类型
->>>>>>> fuzhaojian
 export interface Platform {
   id: number
   name: string
@@ -56,8 +41,6 @@ export interface Platform {
   description?: string
   path: string
 }
-<<<<<<< HEAD
-=======
 
 // 商户类型
 export interface Tenant {
@@ -86,4 +69,3 @@ export * from './tenant/product'
 export * from './tenant/setting'
 export * from './tenant/dashboard'
 export * from './tenant/auth'
->>>>>>> fuzhaojian

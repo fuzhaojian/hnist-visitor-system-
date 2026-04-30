@@ -1,40 +1,20 @@
-<<<<<<< HEAD
-import { type RouteObject, Navigate } from "react-router-dom";
-import { lazy, Suspense } from "react";
-import { userRoutes } from "./modules/user";
-import { adminRoutes } from "./modules/admin";
-=======
 import { type RouteObject } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { userRoutes } from "./modules/user";
->>>>>>> fuzhaojian
 import UserLayout from "@/components/layout/UserLayout";
 import AdminLayout from "@/layouts/AdminLayout";
 import { NotFoundPage } from "@/pages/Exception/404";
 import { ForbiddenPage } from "@/pages/Exception/403";
-<<<<<<< HEAD
-=======
 import {
   AccountListPage,
   AccountAddPage,
   AccountPasswordPage,
 } from "@/pages/AdminManagement/account";
->>>>>>> fuzhaojian
 
 const Login = lazy(() =>
   import("@/pages/Login").then((m) => ({ default: m.LoginPage })),
 );
 
-<<<<<<< HEAD
-const LoginFallback = () => null;
-
-export const routes: RouteObject[] = [
-  {
-    path: "/",
-    element: <Navigate to="/login" replace />,
-  },
-  {
-=======
 const HomePage = lazy(() => import("@/pages/home"));
 const RecordPage = lazy(() => import("@/pages/record"));
 const TimeManagementPage = lazy(() => import("@/pages/time-management"));
@@ -56,7 +36,6 @@ const LoginFallback = () => (
 
 export const routes: RouteObject[] = [
   {
->>>>>>> fuzhaojian
     path: "/login",
     element: (
       <Suspense fallback={<LoginFallback />}>
@@ -68,9 +47,6 @@ export const routes: RouteObject[] = [
     path: "/403",
     element: <ForbiddenPage />,
   },
-<<<<<<< HEAD
-  ...adminRoutes,
-=======
   {
     path: "/",
     element: <AdminLayout />,
@@ -149,7 +125,6 @@ export const routes: RouteObject[] = [
       },
     ],
   },
->>>>>>> fuzhaojian
   {
     path: "/user",
     element: <UserLayout />,

@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-export type { AppRouteConfig, MenuItem } from './types'
-export { generateRoutes, generateMenuItems, getMenuLabelByPath } from './types'
-=======
 // 类型和工具函数
 export type { AppRouteConfig, MenuItem } from './types'
 export { generateRoutes, generateMenuItems, getMenuLabelByPath } from './types'
@@ -11,4 +7,3 @@ export { platformRouteConfig, getPlatformMenuItems, getPlatformMenuLabelByPath }
 
 // 租户级
 export { tenantRouteConfig, getTenantMenuItems, getTenantMenuLabelByPath } from './tenant.config.js'
->>>>>>> fuzhaojian

@@ -1,9 +1,5 @@
 import { useState, useEffect } from 'react'
-<<<<<<< HEAD
-import { Card, Table, Tag, Button, Space, Modal, Typography, message, Form, Select, DatePicker, Input } from 'antd'
-=======
 import { Card, Table, Tag, Button, Space, Modal, Typography, message, Form, Select, DatePicker, Row, Col, Input } from 'antd'
->>>>>>> fuzhaojian
 import { EyeOutlined, DeleteOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { getApplicationList } from '@/api/modules/user/application'
@@ -46,11 +42,7 @@ const MyApplicationsPage = () => {
   const fetchList = async (params?: any) => {
     setLoading(true)
     try {
-<<<<<<< HEAD
-      const res: any = await getApplicationList({
-=======
       const res = await getApplicationList({
->>>>>>> fuzhaojian
         pageNum: pagination.pageNum,
         pageSize: pagination.pageSize,
         ...params,
@@ -170,11 +162,7 @@ const MyApplicationsPage = () => {
       title: '操作',
       key: 'action',
       width: 120,
-<<<<<<< HEAD
-      fixed: 'right' as const,
-=======
       fixed: 'right',
->>>>>>> fuzhaojian
       render: (_: unknown, record: ApplicationRecord) => (
         <Space size="small">
           <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => handleView(record)}>

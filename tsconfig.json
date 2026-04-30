@@ -16,13 +16,8 @@
 
     /* Linting */
     "strict": true,
-<<<<<<< HEAD
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-=======
     "noUnusedLocals": true,
     "noUnusedParameters": true,
->>>>>>> fuzhaojian
     "noFallthroughCasesInSwitch": true,
 
     /* Path Alias */
@@ -32,9 +27,5 @@
     }
   },
   "include": ["src", "mock"],
-<<<<<<< HEAD
-  "exclude": ["src/pages/AdminManagement"],
-=======
->>>>>>> fuzhaojian
   "references": [{ "path": "./tsconfig.node.json" }]
 }
