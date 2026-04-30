@@ -99,9 +99,9 @@ const AdminLayout = () => {
         label: <Link to="/admin/settings">系统设置</Link>,
       },
       {
-        key: "/admin/approval",
+        key: "/admin/audit",
         icon: <CheckCircleOutlined />,
-        label: <Link to="/admin/approval">审批申请</Link>,
+        label: <Link to="/admin/audit">审批申请</Link>,
       },
     ];
   }, [userInfo?.userType]);
@@ -119,7 +119,7 @@ const AdminLayout = () => {
     if (pathname.startsWith("/admin/time-management"))
       return "/admin/time-management";
     if (pathname.startsWith("/admin/settings")) return "/admin/settings";
-    if (pathname.startsWith("/admin/approval")) return "/admin/approval";
+    if (pathname.startsWith("/admin/audit")) return "/admin/audit";
     return "/admin";
   }, [location.pathname]);
 

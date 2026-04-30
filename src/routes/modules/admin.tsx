@@ -8,20 +8,8 @@ const AccountAdd = lazy(() => import("@/pages/accountAdd/accountAdd"));
 const AccountPassword = lazy(() => import("@/pages/accountPsw/accountPsw"));
 const QueryRecord = lazy(() => import("@/pages/record"));
 const TimeManagement = lazy(() => import("@/pages/time-management"));
-
-const SettingsPage = () => (
-  <div style={{ padding: 24 }}>
-    <h2>系统设置</h2>
-    <p>页面开发中...</p>
-  </div>
-);
-
-const ApprovalPage = () => (
-  <div style={{ padding: 24 }}>
-    <h2>审批申请</h2>
-    <p>页面开发中...</p>
-  </div>
-);
+const Settings = lazy(() => import("@/pages/settings"));
+const Audit = lazy(() => import("@/pages/audit"));
 
 export const adminRoutes: RouteObject[] = [
   {
@@ -54,11 +42,11 @@ export const adminRoutes: RouteObject[] = [
       },
       {
         path: "settings",
-        element: <SettingsPage />,
+        element: <Settings />,
       },
       {
-        path: "approval",
-        element: <ApprovalPage />,
+        path: "audit",
+        element: <Audit />,
       },
     ],
   },
