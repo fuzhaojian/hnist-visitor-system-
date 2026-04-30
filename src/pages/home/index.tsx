@@ -11,7 +11,7 @@ const HomePage: React.FC = () => {
 
     const images = [
         { src: campus1, title: '校园风光' },
-        { src: campus2, title: '教学楼' },
+        { src: campus2, title: '黄昏校门' },
         { src: campus3, title: '校园一角' },
     ];
 
