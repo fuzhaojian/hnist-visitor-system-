@@ -3,19 +3,11 @@ import { lazy } from "react";
 import AdminLayout from "@/layouts/AdminLayout";
 
 const Home = lazy(() => import("@/pages/home"));
-const AccountList = lazy(
-  () => import("@/pages/accountList/accountList"),
-);
-const AccountAdd = lazy(
-  () => import("@/pages/accountAdd/accountAdd"),
-);
-const AccountPassword = lazy(
-  () => import("@/pages/accountPsw/accountPsw"),
-);
+const AccountList = lazy(() => import("@/pages/accountList/accountList"));
+const AccountAdd = lazy(() => import("@/pages/accountAdd/accountAdd"));
+const AccountPassword = lazy(() => import("@/pages/accountPsw/accountPsw"));
 const QueryRecord = lazy(() => import("@/pages/record"));
-const TimeManagement = lazy(
-  () => import("@/pages/time-management"),
-);
+const TimeManagement = lazy(() => import("@/pages/time-management"));
 
 const SettingsPage = () => (
   <div style={{ padding: 24 }}>

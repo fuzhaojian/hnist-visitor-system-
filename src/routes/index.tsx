@@ -1,11 +1,11 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
-import MainLayout from '../layouts/MainLayout';
-import AuditPage from '../pages/audit';
-import SettingsPage from '../pages/settings';
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import MainLayout from "../layouts/MainLayout";
+import AuditPage from "../pages/audit";
+import SettingsPage from "../pages/settings";
 
 export const router = createBrowserRouter([
   {
-    path: '/',
+    path: "/",
     element: <MainLayout />,
     children: [
       {
@@ -13,11 +13,11 @@ export const router = createBrowserRouter([
         element: <Navigate to="/audit" replace />,
       },
       {
-        path: 'audit',
+        path: "audit",
         element: <AuditPage />,
       },
       {
-        path: 'settings',
+        path: "settings",
         element: <SettingsPage />,
       },
     ],

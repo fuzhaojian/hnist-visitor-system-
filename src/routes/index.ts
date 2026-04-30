@@ -1,2 +1,2 @@
-export { routes } from './routes'
-export { Guard } from './Guard'
+export { routes } from "./routes";
+export { Guard } from "./Guard";
