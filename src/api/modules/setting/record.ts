@@ -68,7 +68,7 @@ export const getAdminRecordDetail = async (id: string) => {
 };
 
 export const deleteUserRecord = async (id: number): Promise<void> => {
-  await del(`/renren-fast/admin/application/${id}`);
+  await del(`/renren-fast/admin/application/delete/${id}`);
 };
 
 export const exportRecords = async (params?: {
