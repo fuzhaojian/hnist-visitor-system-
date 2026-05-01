@@ -52,22 +52,23 @@ const TimeManagementPage: React.FC = () => {
 
             // 获取数据列表 - 支持多种数据结构
             let dataList = null;
+            const response = res as any;
 
             // 情况1: res.data.list
-            if (res?.data?.list && Array.isArray(res.data.list)) {
-                dataList = res.data.list;
+            if (response?.data?.list && Array.isArray(response.data.list)) {
+                dataList = response.data.list;
             }
             // 情况2: res.page.list
-            else if (res?.page?.list && Array.isArray(res.page.list)) {
-                dataList = res.page.list;
+            else if (response?.page?.list && Array.isArray(response.page.list)) {
+                dataList = response.page.list;
             }
             // 情况3: res.list
-            else if (res?.list && Array.isArray(res.list)) {
-                dataList = res.list;
+            else if (response?.list && Array.isArray(response.list)) {
+                dataList = response.list;
             }
             // 情况4: res 本身就是数组
-            else if (Array.isArray(res)) {
-                dataList = res;
+            else if (Array.isArray(response)) {
+                dataList = response;
             }
 
             console.log('获取到的数据:', dataList);
@@ -79,8 +80,8 @@ const TimeManagementPage: React.FC = () => {
                     const endTime = item.outTime || item.endTime || startTime;
 
                     // 计算持续时间
-                    const start = new Date(startTime);
-                    const end = new Date(endTime);
+                    const start = new Date(String(startTime));
+                    const end = new Date(String(endTime));
                     const durationMs = end.getTime() - start.getTime();
                     const durationHours = Math.round(durationMs / (1000 * 60 * 60));
 
