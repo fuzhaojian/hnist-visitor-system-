@@ -1,26 +1,37 @@
-import request from '@/api/modules/setting/request';
+import { get, put, del } from "@/utils/request";
 
 export interface VisitorRecord {
   id: number;
-  realName: string;
+  visitorId: number;
+  visitorName: string;
   phone: string;
-  idCard: string;
+  idCard: string | null;
+  visitUnit: string;
+  vehiclePlate: string;
   reason: string;
-  appointmentTime: string;
+  entryDate: string;
+  entryStartTime: string;
+  entryEndTime: string;
+  slotId: number;
+  companionCount: number;
+  applicationNo: string;
   status: number;
   rejectReason: string | null;
   entryCode: string | null;
-  qrCodePath: string | null;
-  approverId: number | null;
-  approveTime: string | null;
-  createUserId: number;
+  attachmentUrl: string | null;
+  approvalUserId: number | null;
+  approvalTime: string | null;
+  approvalRemark: string | null;
+  cancelTime: string | null;
+  cancelReason: string | null;
+  createUserId: number | null;
   createTime: string;
   updateTime: string;
-  remark: string;
+  deleted: number;
 }
 
 export interface AuditParams {
-  realName?: string;
+  visitorName?: string;
   phone?: string;
   pageNum?: number;
   pageSize?: number;
@@ -31,62 +42,48 @@ export interface AuditListResponse {
   total: number;
 }
 
-// 获取入校审核列表
 export const getAuditList = async (params: AuditParams): Promise<AuditListResponse> => {
-  console.log('正在请求:', '/renren-fast/admin/application/list');
-  const response = await request.get('/renren-fast/admin/application/list', { params });
-  console.log('getAuditList 完整响应:', response);
-  return response;
+  const res: any = await get('/renren-fast/admin/application/list', { params });
+  return res.data || res.page || res;
 };
 
-// 审核通过
 export const approveAudit = async (id: number): Promise<void> => {
-  console.log('调用审批通过接口，ID:', id);
-  const response = await request.get(`/renren-fast/admin/application/approve/${id}`);
-  console.log('审批通过接口响应:', response);
+  await get(`/renren-fast/admin/application/approve/${id}`);
 };
 
-// 审核拒绝
 export const rejectAudit = async (id: number, reason?: string): Promise<void> => {
-  await request.put(`/renren-fast/admin/application/reject/${id}`, { reason });
+  await put(`/renren-fast/admin/application/reject/${id}`, { reason });
 };
 
-// 获取审核详情
 export const getAuditDetail = async (id: number): Promise<VisitorRecord> => {
-  const response = await request.get(`/renren-fast/admin/application/detail/${id}`);
-  console.log('getAuditDetail 完整响应:', response);
-  return response;
+  const res: any = await get(`/renren-fast/admin/application/detail/${id}`);
+  return res.data || res;
 };
 
-// 批量审批通过
 export const batchApproveAudit = async (ids: number[], remark?: string): Promise<void> => {
-  await request.put('/renren-fast/admin/application/batch-approve', null, {
+  await put('/renren-fast/admin/application/batch-approve', null, {
     params: { ids: JSON.stringify(ids), remark }
   });
 };
 
-// 批量删除入校申请
 export const batchDeleteAudit = async (ids: number[]): Promise<void> => {
-  await request.delete('/renren-fast/admin/application/batch-delete', {
+  await del('/renren-fast/admin/application/batch-delete', {
     params: { ids: JSON.stringify(ids) }
   });
 };
 
-// 待审批申请数量统计
 export const getPendingCount = async (): Promise<number> => {
-  const response = await request.get('/renren-fast/admin/application/pending/count');
-  return response;
+  const res: any = await get('/renren-fast/admin/application/pending/count');
+  return res.data || res;
 };
 
-// 待审批申请列表
 export const getPendingList = async (params: AuditParams): Promise<AuditListResponse> => {
-  const response = await request.get('/renren-fast/admin/application/pending/list', { params });
-  return response;
+  const res: any = await get('/renren-fast/admin/application/pending/list', { params });
+  return res.data || res.page || res;
 };
 
-// 批量审批拒绝
 export const batchRejectAudit = async (ids: number[], reason?: string): Promise<void> => {
-  await request.put('/renren-fast/admin/application/batch-reject', null, {
+  await put('/renren-fast/admin/application/batch-reject', null, {
     params: { ids: JSON.stringify(ids), reason }
   });
 };

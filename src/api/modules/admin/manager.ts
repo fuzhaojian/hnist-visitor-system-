@@ -45,29 +45,39 @@ export const getUserList = (params?: {
   phone?: string;
   status?: number;
 }) => {
-  return get<UserListResponse>("/admin/user/list", { params });
+  return get<UserListResponse>("/renren-fast/admin/user/list", { params });
 };
 
 export const getManagerList = () => {
-  return get<ManagerListResponse>("/admin/manager/list");
+  return get<ManagerListResponse>("/renren-fast/admin/manager/list");
 };
 
 export const addManager = (data: AddManagerParams) => {
-  return post<{ code: number; msg: string }>("/admin/manager/add", data);
+  return post<{ code: number; msg: string }>(
+    "/renren-fast/admin/manager/add",
+    data,
+  );
 };
 
 export const deleteManager = (id: number) => {
-  return del<{ code: number; msg: string }>(`/admin/manager/delete/${id}`);
+  return del<{ code: number; msg: string }>(
+    `/renren-fast/admin/manager/delete/${id}`,
+  );
 };
 
 export const setBlacklist = (data: BlacklistParams) => {
-  return post<{ code: number; msg: string }>("/admin/manager/blacklist", data);
+  return post<{ code: number; msg: string }>(
+    "/renren-fast/admin/manager/blacklist",
+    data,
+  );
 };
 
 export const deleteUser = (id: number) => {
-  return del<{ code: number; msg: string }>(`/admin/user/delete/${id}`);
-};  
+  return del<{ code: number; msg: string }>(
+    `/renren-fast/admin/user/delete/${id}`,
+  );
+};
 
 export const changePassword = (data: ChangePasswordParams) => {
-  return post<{ code: number; msg: string }>("/sys/password", data);
+  return post<{ code: number; msg: string }>("/renren-fast/sys/password", data);
 };

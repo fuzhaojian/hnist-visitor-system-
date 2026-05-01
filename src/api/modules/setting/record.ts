@@ -1,6 +1,4 @@
-import request from '@/api/modules/setting/request';
-
-// ==================== A 用户端 - 记录接口 ====================
+import { get, del } from "@/utils/request";
 
 export interface VisitRecord {
   id: string;
@@ -17,17 +15,6 @@ export interface VisitRecord {
   createTime: string;
 }
 
-// 13. 我的记录
-export const getMyRecords = async (params?: {
-  page?: number;
-  pageSize?: number;
-}): Promise<{ list: VisitRecord[]; total: number }> => {
-  const response = await request.get('/renren-fast/api/record/my', { params });
-  return response.data;
-};
-
-// ==================== B 管理端 - 记录管理接口 ====================
-
 export interface UserItem {
   id: string;
   realName: string;
@@ -39,7 +26,6 @@ export interface UserItem {
   createTime: string;
   idCard?: string;
   remark?: string;
-  // 额外显示字段
   recordNo?: string;
   inTime?: string;
   outTime?: string;
@@ -61,12 +47,6 @@ export interface UserQueryParams {
   endDate?: string;
 }
 
-// 获取用户记录列表（支持多种返回格式）
-export const getUserRecordList = async (params?: UserQueryParams): Promise<{ list: UserItem[]; total: number } | { data: { list: UserItem[]; total: number } } | { page: { list: UserItem[]; total: number } } | UserItem[] | { data: UserItem[] }> => {
-  const response = await request.get('/renren-fast/admin/record/user-list', { params });
-  return response.data;
-};
-
 export interface RecordSearchParams {
   keyword?: string;
   status?: string;
@@ -77,45 +57,50 @@ export interface RecordSearchParams {
   pageSize?: number;
 }
 
-// 12. 记录列表
+export const getMyRecords = async (params?: {
+  page?: number;
+  pageSize?: number;
+}): Promise<{ list: VisitRecord[]; total: number }> => {
+  const res: any = await get('/renren-fast/api/record/my', { params });
+  return res.data || res.page || res;
+};
+
+export const getUserRecordList = async (params?: UserQueryParams) => {
+  const res: any = await get('/renren-fast/admin/record/user-list', { params });
+  return res.data || res.page || res;
+};
+
 export const getAdminRecordList = async (params?: RecordSearchParams): Promise<{ list: VisitRecord[]; total: number }> => {
-  const response = await request.get('/renren-fast/admin/record/list', { params });
-  return response.data;
+  const res: any = await get('/renren-fast/admin/record/list', { params });
+  return res.data || res.page || res;
 };
 
-// 13. 记录详情
 export const getAdminRecordDetail = async (id: string): Promise<VisitRecord> => {
-  const response = await request.get(`/renren-fast/admin/record/detail/${id}`);
-  return response.data;
+  const res: any = await get(`/renren-fast/admin/record/detail/${id}`);
+  return res.data || res;
 };
 
-// 14. 条件搜索
 export const searchRecords = async (params: RecordSearchParams): Promise<{ list: VisitRecord[]; total: number }> => {
-  const response = await request.get('/renren-fast/admin/record/search', { params });
-  return response.data;
+  const res: any = await get('/renren-fast/admin/record/search', { params });
+  return res.data || res.page || res;
 };
 
-// 15. 删除记录
 export const deleteUserRecord = async (id: string): Promise<void> => {
-  await request.delete(`/renren-fast/admin/record/${id}`);
+  await del(`/renren-fast/admin/record/${id}`);
 };
 
-// ==================== A/C 导出接口 ====================
-
-// 14. 访客导出 (A)
 export const exportVisitors = async (params?: { startDate?: string; endDate?: string }): Promise<Blob> => {
-  const response = await request.get('/renren-fast/admin/visitor/export', {
+  const res: any = await get('/renren-fast/admin/visitor/export', {
     params,
     responseType: 'blob',
   });
-  return response.data;
+  return res;
 };
 
-// 14. 记录导出 (C)
 export const exportRecords = async (params?: { startDate?: string; endDate?: string }): Promise<Blob> => {
-  const response = await request.get('/renren-fast/admin/record/export', {
+  const res: any = await get('/renren-fast/admin/record/export', {
     params,
     responseType: 'blob',
   });
-  return response.data;
+  return res;
 };

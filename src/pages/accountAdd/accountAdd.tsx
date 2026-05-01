@@ -35,9 +35,26 @@ const AccountAddPage: React.FC = () => {
     try {
       setTableLoading(true);
       const res = (await getManagerList()) as any;
-      if (res.code === 200) {
-        setAdminList(res.data.list);
+
+      let listData: any[] = [];
+
+      if (res) {
+        if (res.page?.list && Array.isArray(res.page.list)) {
+          listData = res.page.list;
+        } else if (res.page?.records && Array.isArray(res.page.records)) {
+          listData = res.page.records;
+        } else if (res.data?.list && Array.isArray(res.data.list)) {
+          listData = res.data.list;
+        } else if (res.data && Array.isArray(res.data)) {
+          listData = res.data;
+        } else if (res.list && Array.isArray(res.list)) {
+          listData = res.list;
+        } else if (Array.isArray(res)) {
+          listData = res;
+        }
       }
+
+      setAdminList(listData);
     } catch (error) {
       console.error("获取管理员列表失败:", error);
     } finally {
@@ -55,7 +72,7 @@ const AccountAddPage: React.FC = () => {
       const values = await form.validateFields();
 
       const res = (await addManager(values)) as any;
-      if (res.code === 200) {
+      if (res.code === 0 || res.code === 200) {
         message.success("管理员账号添加成功");
         form.resetFields();
         fetchManagerList();
@@ -81,7 +98,7 @@ const AccountAddPage: React.FC = () => {
     }
     try {
       const res = (await deleteManager(record.id)) as any;
-      if (res.code === 200) {
+      if (res.code === 0 || res.code === 200) {
         message.success(`已撤销 ${record.username} 的管理员权限`);
         fetchManagerList();
       } else {

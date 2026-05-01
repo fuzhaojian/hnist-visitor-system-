@@ -1,6 +1,4 @@
-import request from '@/api/modules/setting/request';
-
-// ==================== C 认证相关接口 ====================
+import { get, post } from "@/utils/request";
 
 export interface LoginParams {
   username: string;
@@ -28,30 +26,25 @@ export interface VerifyTokenResult {
   exp?: number;
 }
 
-// 1. 统一登录
-export const authLogin = async (params: LoginParams): Promise<LoginResult> => {
-  const response = await request.post('/renren-fast/sys/login', params);
-  console.log('登录接口完整响应:', response);
-  return response; // 直接返回，因为 request.ts 已经处理了响应
+export const authLogin = async (params: LoginParams): Promise<any> => {
+  const res: any = await post('/renren-fast/sys/login', params);
+  return res.data || res;
 };
 
-// 2. 退出登录
 export const authLogout = async (): Promise<void> => {
-  await request.post('/renren-fast/sys/logout');
+  await post('/renren-fast/sys/logout');
 };
 
-// 3. 刷新token
 export const refreshToken = async (params: RefreshTokenParams): Promise<LoginResult> => {
-  const response = await request.post('/renren-fast/sys/refresh', params);
-  return response.data;
+  const res: any = await post('/renren-fast/sys/refresh', params);
+  return res.data || res;
 };
 
-// 4. Token验证
 export const verifyToken = async (token: string): Promise<VerifyTokenResult> => {
-  const response = await request.get('/renren-fast/sys/verify', {
+  const res: any = await get('/renren-fast/sys/verify', {
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
-  return response.data;
+  return res.data || res;
 };

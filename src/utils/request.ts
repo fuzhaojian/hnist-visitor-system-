@@ -4,105 +4,69 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from "axios";
-
-const BASE_URL = "/";
+import { getToken, removeUserInfo } from "@/utils/storage";
+import { useUserStore } from "@/stores/useUserStore";
 
 const request: AxiosInstance = axios.create({
-  baseURL: BASE_URL,
-  timeout: 10000,
+  baseURL: "/",
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
+let isRedirecting = false;
 
-const subscribeTokenRefresh = (cb: (token: string) => void) => {
-  refreshSubscribers.push(cb);
-};
-
-const onRefreshed = (token: string) => {
-  refreshSubscribers.forEach((cb) => cb(token));
-  refreshSubscribers = [];
-};
-
-const refreshToken = async (): Promise<string | null> => {
-  const refreshTokenValue = localStorage.getItem("refreshToken");
-  if (!refreshTokenValue) {
-    return null;
-  }
-  try {
-    const res = await axios.post(`${BASE_URL}/api/user/auth/refresh`, {
-      refreshToken: refreshTokenValue,
-    });
-    const { token, refreshToken: newRefreshToken } = res.data.data;
-    localStorage.setItem("token", token);
-    localStorage.setItem("refreshToken", newRefreshToken);
-    return token;
-  } catch (error) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
+const handle401 = () => {
+  if (isRedirecting) return;
+  isRedirecting = true;
+  removeUserInfo();
+  useUserStore.getState().logout();
+  setTimeout(() => {
+    isRedirecting = false;
     window.location.href = "/login";
-    return null;
-  }
+  }, 200);
 };
 
 request.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem("token");
+    const token = getToken();
     if (token) {
+      config.headers.token = token;
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  },
+  (error) => Promise.reject(error),
 );
 
 request.interceptors.response.use(
   (response: AxiosResponse) => {
-    return response.data;
-  },
-  async (error) => {
-    const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (isRefreshing) {
-        return new Promise((resolve) => {
-          subscribeTokenRefresh((token: string) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            resolve(request(originalRequest));
-          });
-        });
-      }
-      originalRequest._retry = true;
-      isRefreshing = true;
-      const newToken = await refreshToken();
-      isRefreshing = false;
-      if (newToken) {
-        onRefreshed(newToken);
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        return request(originalRequest);
-      }
-      return Promise.reject(error);
+    const res = response.data;
+
+    if (!res || typeof res !== "object") {
+      return res;
     }
-    if (error.response) {
-      switch (error.response.status) {
-        case 403:
-          console.error("拒绝访问");
-          break;
-        case 404:
-          console.error("请求地址不存在");
-          break;
-        case 500:
-          console.error("服务器内部错误");
-          break;
-        default:
-          console.error("请求错误：", error.message);
-      }
-    } else {
-      console.error("网络错误，请检查网络连接");
+
+    if (res.code === 401) {
+      handle401();
+      return Promise.reject(new Error(res.msg || "token失效，请重新登录"));
+    }
+
+    if (res.code === 0 || res.code === 200) {
+      return res;
+    }
+
+    if (res.code !== undefined) {
+      return Promise.reject(new Error(res.msg || "请求失败"));
+    }
+
+    return res;
+  },
+  (error) => {
+    if (error.response?.status === 401) {
+      handle401();
+      return Promise.reject(new Error("token失效，请重新登录"));
     }
     return Promise.reject(error);
   },

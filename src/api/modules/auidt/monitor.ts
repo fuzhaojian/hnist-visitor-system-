@@ -1,13 +1,11 @@
-import request from '@/api/modules/setting/request';
-
-// ==================== C 监控统计接口 ====================
+import { get } from "@/utils/request";
 
 export interface TodayOverview {
-  totalAppointments: number; // 今日预约总数
-  checkedIn: number; // 已签到人数
-  notCheckedIn: number; // 未签到人数
-  noShow: number; // 爽约人数
-  currentInCampus: number; // 当前在校人数
+  totalAppointments: number;
+  checkedIn: number;
+  notCheckedIn: number;
+  noShow: number;
+  currentInCampus: number;
   departmentStats: Array<{
     department: string;
     count: number;
@@ -18,8 +16,7 @@ export interface TodayOverview {
   }>;
 }
 
-// 13. 今日概览
 export const getTodayOverview = async (): Promise<TodayOverview> => {
-  const response = await request.get('/renren-fast/admin/monitor/today-overview');
-  return response.data;
+  const res: any = await get('/renren-fast/admin/monitor/today-overview');
+  return res.data || res;
 };

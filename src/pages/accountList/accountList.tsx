@@ -46,13 +46,29 @@ const AccountListPage: React.FC = () => {
     try {
       setLoading(true);
       const res = (await getUserList(params)) as any;
-      if (res && res.data && res.data.list) {
-        setDisplayAccounts(res.data.list);
-        setCurrent(1);
+
+      let listData: any[] = [];
+
+      if (res) {
+        if (res.page?.list && Array.isArray(res.page.list)) {
+          listData = res.page.list;
+        } else if (res.page?.records && Array.isArray(res.page.records)) {
+          listData = res.page.records;
+        } else if (res.data?.list && Array.isArray(res.data.list)) {
+          listData = res.data.list;
+        } else if (res.data && Array.isArray(res.data)) {
+          listData = res.data;
+        } else if (res.list && Array.isArray(res.list)) {
+          listData = res.list;
+        } else if (Array.isArray(res)) {
+          listData = res;
+        }
       }
+
+      setDisplayAccounts(listData);
+      setCurrent(1);
     } catch (error) {
       console.error("获取数据失败:", error);
-      message.error("获取数据失败");
     } finally {
       setLoading(false);
     }

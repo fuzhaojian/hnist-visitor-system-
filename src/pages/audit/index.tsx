@@ -37,7 +37,6 @@ const AuditPage = () => {
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // 从 localStorage 读取状态缓存
   const getStatusCache = (): Record<number, number> => {
     try {
       const cache = localStorage.getItem(AUDIT_STATUS_STORAGE_KEY);
@@ -47,7 +46,6 @@ const AuditPage = () => {
     }
   };
 
-  // 保存状态到 localStorage
   const saveStatusCache = (id: number, status: number) => {
     try {
       const cache = getStatusCache();
@@ -58,7 +56,6 @@ const AuditPage = () => {
     }
   };
 
-  // 应用缓存状态到数据
   const applyStatusCache = (list: VisitorRecord[]): VisitorRecord[] => {
     const cache = getStatusCache();
     return list.map((item) => ({
@@ -67,7 +64,6 @@ const AuditPage = () => {
     }));
   };
 
-  // 获取审核列表
   const fetchData = async (params?: AuditParams) => {
     setLoading(true);
     try {
@@ -77,53 +73,45 @@ const AuditPage = () => {
         pageSize: pagination.pageSize,
       });
 
-      // 尝试多种可能的数据结构
-      let list = null;
+      let list: VisitorRecord[] | null = null;
       let totalCount = 0;
 
-      if (result.data && result.data.page && result.data.page.list) {
-        list = result.data.page.list;
-        totalCount = result.data.page.total;
-      } else if (result.data && result.data.page && result.data.page.records) {
-        list = result.data.page.records;
-        totalCount = result.data.page.total;
-      } else if (result.data && result.data.list) {
-        list = result.data.list;
-        totalCount = result.data.total;
-      } else if (result.page && result.page.list) {
-        list = result.page.list;
-        totalCount = result.page.total;
-      } else if (result.page && result.page.records) {
-        list = result.page.records;
-        totalCount = result.page.total;
-      } else if (result.list) {
-        list = result.list;
-        totalCount = result.total;
+      if (result && typeof result === "object") {
+        if (result.page?.list && Array.isArray(result.page.list)) {
+          list = result.page.list;
+          totalCount = result.page.totalCount || result.page.total || 0;
+        } else if (result.page?.records && Array.isArray(result.page.records)) {
+          list = result.page.records;
+          totalCount = result.page.totalCount || result.page.total || 0;
+        } else if (result.data?.list && Array.isArray(result.data.list)) {
+          list = result.data.list;
+          totalCount = result.data.totalCount || result.data.total || 0;
+        } else if (result.list && Array.isArray(result.list)) {
+          list = result.list;
+          totalCount = result.totalCount || result.total || 0;
+        }
       }
 
       if (list) {
-        // 应用缓存的状态
         const listWithCache = applyStatusCache(list);
         setData(listWithCache);
         setTotal(totalCount);
       }
     } catch (error) {
       console.error("获取数据失败:", error);
-      message.error("获取数据失败");
     } finally {
       setLoading(false);
     }
   };
 
-  // 初始加载
   useEffect(() => {
     fetchData();
   }, [pagination.current, pagination.pageSize]);
 
   const getStatusTag = (status: number) => {
     const statusMap: Record<number, { color: string; text: string }> = {
-      0: { color: "default", text: "未开始" },
-      1: { color: "warning", text: "待审核" },
+      0: { color: "default", text: "待审核" },
+      1: { color: "warning", text: "审核中" },
       2: { color: "success", text: "已通过" },
       3: { color: "error", text: "已拒绝" },
       4: { color: "processing", text: "已预约" },
@@ -139,7 +127,7 @@ const AuditPage = () => {
     const params: AuditParams = {};
 
     if (values.name) {
-      params.realName = values.name;
+      params.visitorName = values.name;
     }
     if (values.phone) {
       params.phone = values.phone;
@@ -149,51 +137,37 @@ const AuditPage = () => {
     await fetchData(params);
   };
 
-  // 单个审批通过
   const handleApprove = (record: VisitorRecord) => {
     Modal.confirm({
       title: "确认通过",
-      content: `确定要通过 ${record.realName} 的入校申请吗？`,
+      content: `确定要通过 ${record.visitorName} 的入校申请吗？`,
       onOk: async () => {
         try {
-          console.log(
-            "开始审批，记录ID:",
-            record.id,
-            "类型:",
-            typeof record.id,
-          );
           await approveAudit(record.id);
           message.success("审批通过");
-          console.log("审批成功，更新本地状态和缓存");
-          // 保存到 localStorage
           saveStatusCache(record.id, 2);
-          // 更新本地数据状态（因为Mock服务器不会真正更新数据）
           setData((prevData) =>
             prevData.map((item) =>
               item.id === record.id ? { ...item, status: 2 } : item,
             ),
           );
-          console.log("本地状态和缓存更新完成");
         } catch (error) {
-          console.error("审批失败，错误:", error);
+          console.error("审批失败:", error);
           message.error("审批失败");
         }
       },
     });
   };
 
-  // 单个审批拒绝
   const handleReject = (record: VisitorRecord) => {
     Modal.confirm({
       title: "确认拒绝",
-      content: `确定要拒绝 ${record.realName} 的入校申请吗？`,
+      content: `确定要拒绝 ${record.visitorName} 的入校申请吗？`,
       onOk: async () => {
         try {
           await rejectAudit(record.id, "不符合入校条件");
           message.success("审批拒绝");
-          // 保存到 localStorage
           saveStatusCache(record.id, 3);
-          // 更新本地数据状态（因为Mock服务器不会真正更新数据）
           setData((prevData) =>
             prevData.map((item) =>
               item.id === record.id ? { ...item, status: 3 } : item,
@@ -206,7 +180,6 @@ const AuditPage = () => {
     });
   };
 
-  // 批量审批通过
   const handleBatchApprove = () => {
     if (selectedRowKeys.length === 0) {
       message.warning("请选择要审批的记录");
@@ -220,8 +193,8 @@ const AuditPage = () => {
         try {
           await batchApproveAudit(selectedRowKeys as number[]);
           message.success("批量审批成功");
-          setSelectedRowKeys([]); // 清空选择
-          fetchData(); // 刷新列表
+          setSelectedRowKeys([]);
+          fetchData();
         } catch (error) {
           message.error("批量审批失败");
         }
@@ -246,29 +219,28 @@ const AuditPage = () => {
     });
   };
 
-  // 表格选择配置
   const rowSelection = {
     selectedRowKeys,
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys);
     },
     getCheckboxProps: (record: VisitorRecord) => ({
-      disabled: record.status !== 1, // 只允许选择待审核的记录（status=1）
+      disabled: record.status !== 0,
     }),
   };
 
   const columns = [
     {
-      title: "姓名",
-      dataIndex: "realName",
-      key: "realName",
-      width: 100,
+      title: "申请编号",
+      dataIndex: "applicationNo",
+      key: "applicationNo",
+      width: 180,
     },
     {
-      title: "记录编号",
-      dataIndex: "id",
-      key: "id",
-      width: 180,
+      title: "访客姓名",
+      dataIndex: "visitorName",
+      key: "visitorName",
+      width: 100,
     },
     {
       title: "手机号",
@@ -277,10 +249,44 @@ const AuditPage = () => {
       width: 130,
     },
     {
-      title: "预约时间",
-      dataIndex: "appointmentTime",
-      key: "appointmentTime",
+      title: "来访单位",
+      dataIndex: "visitUnit",
+      key: "visitUnit",
+      width: 150,
+    },
+    {
+      title: "来访事由",
+      dataIndex: "reason",
+      key: "reason",
+      width: 120,
+    },
+    {
+      title: "入校日期",
+      dataIndex: "entryDate",
+      key: "entryDate",
+      width: 120,
+    },
+    {
+      title: "入校时间",
+      dataIndex: "entryStartTime",
+      key: "entryStartTime",
       width: 180,
+      render: (_: unknown, record: VisitorRecord) =>
+        record.entryStartTime && record.entryEndTime
+          ? `${record.entryStartTime.split(" ")[1] || record.entryStartTime} - ${record.entryEndTime.split(" ")[1] || record.entryEndTime}`
+          : "-",
+    },
+    {
+      title: "同行人数",
+      dataIndex: "companionCount",
+      key: "companionCount",
+      width: 80,
+    },
+    {
+      title: "车牌号",
+      dataIndex: "vehiclePlate",
+      key: "vehiclePlate",
+      width: 110,
     },
     {
       title: "审批状态",
@@ -302,7 +308,7 @@ const AuditPage = () => {
           >
             查看
           </Button>
-          {record.status === 1 && (
+          {record.status === 0 && (
             <>
               <Button
                 type="link"
@@ -341,7 +347,6 @@ const AuditPage = () => {
           </Button>
         }
       >
-        {/* 搜索表单 */}
         <Form
           form={form}
           layout="inline"
@@ -369,7 +374,6 @@ const AuditPage = () => {
           </Form.Item>
         </Form>
 
-        {/* 数据表格 */}
         <Table
           rowSelection={rowSelection}
           columns={columns}
@@ -385,11 +389,10 @@ const AuditPage = () => {
             showTotal: (t) => `共 ${t} 条`,
           }}
           onChange={handleTableChange}
-          scroll={{ x: 1000 }}
+          scroll={{ x: 1400 }}
         />
       </Card>
 
-      {/* 详情弹窗 */}
       <Modal
         title="入校登记详情"
         open={isModalOpen}
@@ -404,8 +407,12 @@ const AuditPage = () => {
         {selectedRecord && (
           <div className={styles.detailContent}>
             <p>
-              <strong>姓名：</strong>
-              {selectedRecord.realName}
+              <strong>申请编号：</strong>
+              {selectedRecord.applicationNo}
+            </p>
+            <p>
+              <strong>访客姓名：</strong>
+              {selectedRecord.visitorName}
             </p>
             <p>
               <strong>手机号：</strong>
@@ -413,27 +420,51 @@ const AuditPage = () => {
             </p>
             <p>
               <strong>身份证号：</strong>
-              {selectedRecord.idCard}
+              {selectedRecord.idCard || "-"}
             </p>
             <p>
-              <strong>预约时间：</strong>
-              {selectedRecord.appointmentTime}
+              <strong>来访单位：</strong>
+              {selectedRecord.visitUnit}
+            </p>
+            <p>
+              <strong>车牌号：</strong>
+              {selectedRecord.vehiclePlate || "-"}
+            </p>
+            <p>
+              <strong>入校日期：</strong>
+              {selectedRecord.entryDate}
+            </p>
+            <p>
+              <strong>入校时间：</strong>
+              {selectedRecord.entryStartTime} ~ {selectedRecord.entryEndTime}
             </p>
             <p>
               <strong>来访事由：</strong>
               {selectedRecord.reason}
             </p>
             <p>
+              <strong>同行人数：</strong>
+              {selectedRecord.companionCount}
+            </p>
+            <p>
               <strong>审批状态：</strong>
               {getStatusTag(selectedRecord.status)}
             </p>
+            {selectedRecord.rejectReason && (
+              <p>
+                <strong>拒绝原因：</strong>
+                {selectedRecord.rejectReason}
+              </p>
+            )}
+            {selectedRecord.approvalRemark && (
+              <p>
+                <strong>审批备注：</strong>
+                {selectedRecord.approvalRemark}
+              </p>
+            )}
             <p>
               <strong>创建时间：</strong>
               {selectedRecord.createTime}
-            </p>
-            <p>
-              <strong>备注：</strong>
-              {selectedRecord.remark}
             </p>
           </div>
         )}

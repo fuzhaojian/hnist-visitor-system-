@@ -1,6 +1,4 @@
-import request from '@/api/modules/setting/request';
-
-// ==================== A 用户端接口 ====================
+import { get, post, put, del } from "@/utils/request";
 
 export interface RegisterParams {
   username: string;
@@ -57,41 +55,34 @@ export interface CalendarEvent {
   }>;
 }
 
-// 1. 注册
 export const register = async (params: RegisterParams): Promise<void> => {
-  await request.post('/renren-fast/api/user/register', params);
+  await post('/renren-fast/api/user/register', params);
 };
 
-// 2. 登录
 export const login = async (params: LoginParams): Promise<{ token: string; user: UserInfo }> => {
-  const response = await request.post('/renren-fast/api/user/login', params);
-  return response.data;
+  const res: any = await post('/renren-fast/api/user/login', params);
+  return res.data || res;
 };
 
-// 3. 获取个人信息
 export const getUserInfo = async (): Promise<UserInfo> => {
-  const response = await request.get('/renren-fast/api/user/info');
-  return response.data;
+  const res: any = await get('/renren-fast/api/user/info');
+  return res.data || res;
 };
 
-// 4. 修改信息
 export const updateUserInfo = async (params: UpdateUserParams): Promise<void> => {
-  await request.put('/renren-fast/api/user/update', params);
+  await put('/renren-fast/api/user/update', params);
 };
 
-// 5. 修改密码
 export const updatePassword = async (params: UpdatePasswordParams): Promise<void> => {
-  await request.put('/renren-fast/api/user/password', params);
+  await put('/renren-fast/api/user/password', params);
 };
 
-// 6. 数据看板
 export const getDashboard = async (): Promise<DashboardData> => {
-  const response = await request.get('/renren-fast/api/user/dashboard');
-  return response.data;
+  const res: any = await get('/renren-fast/api/user/dashboard');
+  return res.data || res;
 };
 
-// 7. 入校日历
 export const getCalendar = async (month: string): Promise<CalendarEvent[]> => {
-  const response = await request.get('/renren-fast/api/user/calendar', { params: { month } });
-  return response.data;
+  const res: any = await get('/renren-fast/api/user/calendar', { params: { month } });
+  return res.data || res;
 };
