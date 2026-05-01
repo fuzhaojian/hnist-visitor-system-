@@ -33,7 +33,7 @@ export interface VisitorRecord {
 export interface AuditParams {
   visitorName?: string;
   phone?: string;
-  pageNum?: number;
+  page?: number;
   pageSize?: number;
 }
 
@@ -43,7 +43,9 @@ export interface AuditListResponse {
 }
 
 export const getAuditList = async (params: AuditParams): Promise<AuditListResponse> => {
+  console.log('发送给后端的参数:', params);
   const res: any = await get('/renren-fast/admin/application/list', { params });
+  console.log('后端返回的完整数据:', res);
   return res.data || res.page || res;
 };
 

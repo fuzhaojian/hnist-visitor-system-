@@ -64,17 +64,22 @@ const AuditPage = () => {
     }));
   };
 
-  const fetchData = async (params?: AuditParams) => {
+  const fetchData = async (params?: AuditParams, pageNum?: number, pageSize?: number) => {
     setLoading(true);
+    const currentPageNum = pageNum ?? pagination.current;
+    const currentPageSize = pageSize ?? pagination.pageSize;
+    console.log('请求参数:', { ...params, page: currentPageNum, pageSize: currentPageSize });
     try {
       const result = await getAuditList({
         ...params,
-        pageNum: pagination.current,
-        pageSize: pagination.pageSize,
+        page: currentPageNum,
+        pageSize: currentPageSize,
       });
 
       let list: VisitorRecord[] | null = null;
       let totalCount = 0;
+
+      console.log('后端返回数据:', result);
 
       if (result && typeof result === "object") {
         if (result.page?.list && Array.isArray(result.page.list)) {
@@ -91,6 +96,8 @@ const AuditPage = () => {
           totalCount = result.totalCount || result.total || 0;
         }
       }
+      
+      console.log('解析后的数据:', { list: list?.slice(0, 2), totalCount });
 
       if (list) {
         const listWithCache = applyStatusCache(list);
@@ -105,7 +112,7 @@ const AuditPage = () => {
   };
 
   useEffect(() => {
-    fetchData();
+    fetchData(undefined, pagination.current, pagination.pageSize);
   }, [pagination.current, pagination.pageSize]);
 
   const getStatusTag = (status: number) => {
@@ -217,6 +224,7 @@ const AuditPage = () => {
       current: newPagination.current,
       pageSize: newPagination.pageSize,
     });
+    fetchData(undefined, newPagination.current, newPagination.pageSize);
   };
 
   const rowSelection = {
