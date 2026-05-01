@@ -8,9 +8,9 @@ import {
   Space,
   Modal,
   Form,
-  message,
   Tag,
   Pagination,
+  App,
 } from "antd";
 import {
   SearchOutlined,
@@ -21,21 +21,21 @@ import {
 import styles from "./accountList.module.scss";
 import {
   getUserList,
-  setBlacklist,
+  blacklistUser,
   deleteUser,
-  type UserItem,
 } from "@/api/modules/admin/manager";
 
 const { Option } = Select;
 
 const AccountListPage: React.FC = () => {
+  const { message, modal } = App.useApp();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [displayAccounts, setDisplayAccounts] = useState<UserItem[]>([]);
+  const [displayAccounts, setDisplayAccounts] = useState<any[]>([]);
   const [current, setCurrent] = useState(1);
   const [pageSize] = useState(10);
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [editingAccount, setEditingAccount] = useState<UserItem | null>(null);
+  const [editingAccount, setEditingAccount] = useState<any>(null);
   const [editForm] = Form.useForm();
 
   const fetchData = async (params?: {
@@ -93,19 +93,17 @@ const AccountListPage: React.FC = () => {
       message.warning("超级管理员账号不能删除");
       return;
     }
-    Modal.confirm({
+    modal.confirm({
       title: "确认删除",
       content: `确定要删除账号 "${username}" 吗？`,
       onOk: async () => {
         try {
           await deleteUser(userId);
-          setDisplayAccounts(
-            displayAccounts.filter((item: any) => item.userId !== userId),
-          );
           message.success("删除成功");
-        } catch (error) {
+          fetchData();
+        } catch (error: any) {
           console.error("删除失败:", error);
-          message.error("删除失败，请稍后重试");
+          message.error(error?.message || "删除失败");
         }
       },
     });
@@ -117,7 +115,11 @@ const AccountListPage: React.FC = () => {
       return;
     }
     setEditingAccount(record);
-    editForm.setFieldsValue(record);
+    editForm.setFieldsValue({
+      username: record.username,
+      mobile: record.mobile,
+      status: record.status,
+    });
     setEditModalVisible(true);
   };
 
@@ -126,25 +128,27 @@ const AccountListPage: React.FC = () => {
       const values = await editForm.validateFields();
 
       if (editingAccount) {
-        const newStatus = values.status;
-        const userId = (editingAccount as any).userId;
-
-        await setBlacklist({
-          id: userId,
-          status: newStatus,
+        const action = values.status === 0 ? "add" : "remove";
+        await blacklistUser({
+          userId: editingAccount.userId,
+          action,
+          reason: "",
         });
 
         setDisplayAccounts(
           displayAccounts.map((item: any) =>
-            item.userId === userId ? { ...item, status: newStatus } : item,
+            item.userId === editingAccount.userId
+              ? { ...item, status: values.status }
+              : item,
           ),
         );
       }
       setEditModalVisible(false);
       message.success("修改成功");
-    } catch (error) {
+    } catch (error: any) {
+      if (error?.errorFields) return;
       console.error("操作失败:", error);
-      message.error("修改失败，请稍后重试");
+      message.error(error?.message || "修改失败");
     }
   };
 

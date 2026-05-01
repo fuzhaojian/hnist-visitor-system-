@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from "react";
 import { useRoutes } from "react-router-dom";
+import { App as AntApp } from "antd";
 import { Guard } from "./routes/Guard";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { VersionUpdateBar } from "./components/common/VersionUpdateBar";
@@ -10,7 +11,6 @@ import { useAppStore } from "./stores";
 function App() {
   const element = useRoutes(routes);
 
-  // 监听其他标签页对 app-settings 的修改，自动同步 store（含 i18n/dayjs，由 onRehydrateStorage 处理）
   useEffect(() => {
     const handler = (e: StorageEvent) => {
       if (e.key === "app-settings") {
@@ -22,12 +22,16 @@ function App() {
   }, []);
 
   return (
-    <Guard>
-      <ErrorBoundary>
-        <VersionUpdateBar />
-        <Suspense fallback={<PageSkeleton type="table" />}>{element}</Suspense>
-      </ErrorBoundary>
-    </Guard>
+    <AntApp>
+      <Guard>
+        <ErrorBoundary>
+          <VersionUpdateBar />
+          <Suspense fallback={<PageSkeleton type="table" />}>
+            {element}
+          </Suspense>
+        </ErrorBoundary>
+      </Guard>
+    </AntApp>
   );
 }
 

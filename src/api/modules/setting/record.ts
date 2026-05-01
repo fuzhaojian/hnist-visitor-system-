@@ -1,47 +1,40 @@
 import { get, del } from "@/utils/request";
 
-export interface VisitRecord {
-  id: string;
-  applicationId: string;
+export interface ApplicationRecord {
+  id: number;
+  visitorId: number;
   visitorName: string;
-  visitorPhone: string;
-  visitDate: string;
-  visitTime: string;
-  department: string;
-  reason: string;
-  status: 'completed' | 'no-show' | 'cancelled';
-  entryTime?: string;
-  exitTime?: string;
-  createTime: string;
-}
-
-export interface UserItem {
-  id: string;
-  realName: string;
   phone: string;
-  department: string;
+  idCard: string | null;
+  visitUnit: string;
+  vehiclePlate: string;
   reason: string;
-  appointmentTime: string;
+  entryDate: string;
+  entryStartTime: string;
+  entryEndTime: string;
+  slotId: number;
+  companionCount: number;
+  applicationNo: string;
   status: number;
+  rejectReason: string | null;
+  entryCode: string | null;
+  attachmentUrl: string | null;
+  approvalUserId: number | null;
+  approvalTime: string | null;
+  approvalRemark: string | null;
+  cancelTime: string | null;
+  cancelReason: string | null;
+  createUserId: number | null;
   createTime: string;
-  idCard?: string;
-  remark?: string;
-  recordNo?: string;
-  inTime?: string;
-  outTime?: string;
-  statusText?: string;
-  college?: string;
-  className?: string;
-  purpose?: string;
-  auditor?: string;
+  updateTime: string;
+  deleted: number;
 }
 
 export interface UserQueryParams {
   page?: number;
   pageSize?: number;
-  realName?: string;
+  visitorName?: string;
   phone?: string;
-  department?: string;
   status?: number;
   startDate?: string;
   endDate?: string;
@@ -52,7 +45,6 @@ export interface RecordSearchParams {
   status?: string;
   startDate?: string;
   endDate?: string;
-  department?: string;
   page?: number;
   pageSize?: number;
 }
@@ -60,47 +52,32 @@ export interface RecordSearchParams {
 export const getMyRecords = async (params?: {
   page?: number;
   pageSize?: number;
-}): Promise<{ list: VisitRecord[]; total: number }> => {
-  const res: any = await get('/renren-fast/api/record/my', { params });
-  return res.data || res.page || res;
-};
-
-export const getUserRecordList = async (params?: UserQueryParams) => {
-  const res: any = await get('/renren-fast/admin/record/user-list', { params });
-  return res.data || res.page || res;
-};
-
-export const getAdminRecordList = async (params?: RecordSearchParams): Promise<{ list: VisitRecord[]; total: number }> => {
-  const res: any = await get('/renren-fast/admin/record/list', { params });
-  return res.data || res.page || res;
-};
-
-export const getAdminRecordDetail = async (id: string): Promise<VisitRecord> => {
-  const res: any = await get(`/renren-fast/admin/record/detail/${id}`);
-  return res.data || res;
-};
-
-export const searchRecords = async (params: RecordSearchParams): Promise<{ list: VisitRecord[]; total: number }> => {
-  const res: any = await get('/renren-fast/admin/record/search', { params });
-  return res.data || res.page || res;
-};
-
-export const deleteUserRecord = async (id: string): Promise<void> => {
-  await del(`/renren-fast/admin/record/${id}`);
-};
-
-export const exportVisitors = async (params?: { startDate?: string; endDate?: string }): Promise<Blob> => {
-  const res: any = await get('/renren-fast/admin/visitor/export', {
-    params,
-    responseType: 'blob',
-  });
+}) => {
+  const res: any = await get("/renren-fast/api/application/list", { params });
   return res;
 };
 
-export const exportRecords = async (params?: { startDate?: string; endDate?: string }): Promise<Blob> => {
-  const res: any = await get('/renren-fast/admin/record/export', {
+export const getUserRecordList = async (params?: UserQueryParams) => {
+  const res: any = await get("/renren-fast/admin/application/list", { params });
+  return res;
+};
+
+export const getAdminRecordDetail = async (id: string) => {
+  const res: any = await get(`/renren-fast/admin/application/detail/${id}`);
+  return res.data || res;
+};
+
+export const deleteUserRecord = async (id: number): Promise<void> => {
+  await del(`/renren-fast/admin/application/${id}`);
+};
+
+export const exportRecords = async (params?: {
+  startDate?: string;
+  endDate?: string;
+}): Promise<Blob> => {
+  const res: any = await get("/renren-fast/admin/application/export", {
     params,
-    responseType: 'blob',
+    responseType: "blob",
   });
   return res;
 };
