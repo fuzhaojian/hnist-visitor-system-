@@ -52,24 +52,20 @@ function Login() {
       if (loginData && loginData.token) {
         message.success("登录成功");
 
+        const userId = loginData.userId || loginData.id || 0;
+        const isSuperAdmin = userId === 1;
         const isAdminUser =
+          isSuperAdmin ||
           loginData.username === "admin" ||
           loginData.userType === "admin" ||
           loginData.userType === "super_admin";
 
-        const defaultUserId =
-          loginData.username === "admin"
-            ? 1
-            : loginData.username === "viewer"
-              ? 2
-              : loginData.userId || 1;
-
         setToken(loginData.token);
         setUserInfo({
-          id: loginData.userId || defaultUserId,
+          id: userId || (loginData.username === "admin" ? 1 : 0),
           username: loginData.username,
-          userType: loginData.userType || (isAdminUser ? "admin" : "viewer"),
-          roles: isAdminUser ? ["管理员"] : ["普通用户"],
+          userType: isSuperAdmin ? "super_admin" : isAdminUser ? "admin" : "viewer",
+          roles: isSuperAdmin ? ["超级管理员"] : isAdminUser ? ["管理员"] : ["普通用户"],
         });
 
         const redirectPath = isAdminUser ? "/admin" : "/user";

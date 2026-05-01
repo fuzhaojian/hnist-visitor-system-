@@ -51,10 +51,7 @@ const AdminLayout = () => {
       },
     ];
 
-    if (
-      userInfo?.userType === "admin" ||
-      userInfo?.userType === "super_admin"
-    ) {
+    if (userInfo?.id === 1 || userInfo?.userType === "super_admin") {
       accountChildren.push({
         key: "/admin/account-add",
         label: <Link to="/admin/account-add">添加管理员账号</Link>,
