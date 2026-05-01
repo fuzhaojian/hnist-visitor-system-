@@ -109,7 +109,7 @@ const UserLayout = () => {
         </div>
       </Header>
       <Layout>
-        <Sider width={200} style={{ background: "#02182ce8" }}>
+        <Sider width={200} style={{ background: "#275280ff" }}>  
           <div
             style={{
               height: "70px",
@@ -117,7 +117,7 @@ const UserLayout = () => {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: "#03223f",
+              backgroundColor: "#275280ff",    // 背景颜色
               borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
             }}
           >
