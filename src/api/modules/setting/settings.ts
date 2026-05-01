@@ -20,14 +20,20 @@ export interface VisitTimeConfig {
   maxDuration: number;
 }
 
+
+
 export interface SpecialDate {
-  id: number;
-  date: string;
-  type: number;
-  description: string;
-  startTime?: string;
-  endTime?: string;
+  specialDateId: number;
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  dateType: number;
+  remark: string;
+  status: number;
+  createBy: string;
   createTime: string;
+  updateBy: string;
   updateTime: string;
 }
 
@@ -45,17 +51,19 @@ export interface SpecialDateListResponse {
 }
 
 export interface AddSpecialDateParams {
-  date: string;
-  type: number;
-  description: string;
-  startTime?: string;
-  endTime?: string;
+  startDate: string;
+  endDate: string;
+  dateType: number;
+  remark: string;
+  startTime: string;
+  endTime: string;
 }
 
 export interface UpdateSpecialDateParams {
-  date: string;
-  type: number;
-  description: string;
+  startDate: string;
+  endDate: string;
+  dateType: number;
+  remark: string;
   startTime?: string;
   endTime?: string;
 }
@@ -92,6 +100,11 @@ export const updateNoShowConfig = async (data: NoShowConfig): Promise<void> => {
   await put('/renren-fast/admin/config/no-show', data);
 };
 
+export const getVisitTimeConfig = async (): Promise<VisitTimeConfig> => {
+  const res: any = await get('/renren-fast/admin/config/visit-time');
+  return res.data || res;
+};
+
 export const updateVisitTimeConfig = async (data: VisitTimeConfig): Promise<void> => {
   await put('/renren-fast/admin/config/visit-time', data);
 };
@@ -119,4 +132,9 @@ export const updateUserInfo = async (data: UpdateUserInfoParams): Promise<void> 
 
 export const changeUserPassword = async (data: ChangeUserPasswordParams): Promise<void> => {
   await post('/renren-fast/api/user/password', data);
+};
+
+export const getCalendar = async (): Promise<any> => {
+  const res: any = await get('/renren-fast/api/ers/user/calendar');
+  return res.data || res;
 };
