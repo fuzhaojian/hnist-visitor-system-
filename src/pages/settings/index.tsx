@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
+  Card,
   Form,
   InputNumber,
   Button,
@@ -9,20 +10,14 @@ import {
   TimePicker,
   Input,
   Table,
-  Select,
+  Space,
 } from "antd";
 import type { TabsProps } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import dayjs from "dayjs";
 import styles from "./index.module.scss";
-import {
-  getNoShowConfig,
-  updateNoShowConfig,
-  getSpecialDateList,
-  addSpecialDate,
-  deleteSpecialDate,
-  type SpecialDate,
-} from "@/api/modules/setting/settings";
 
+const { RangePicker: DateRangePicker } = DatePicker;
 const { RangePicker: TimeRangePicker } = TimePicker;
 
 // 爽约设置
@@ -32,58 +27,32 @@ interface NoShowSettings {
   blacklistDays: number;
 }
 
+// 入校时间设置
+interface VisitTimeSetting {
+  id: string;
+  dateRange: [dayjs.Dayjs, dayjs.Dayjs];
+  timeRange: [dayjs.Dayjs, dayjs.Dayjs];
+  remark: string;
+}
+
 const SettingsPage = () => {
   const [noShowForm] = Form.useForm();
   const [timeForm] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [timeSettings, setTimeSettings] = useState<SpecialDate[]>([]);
-  const [timeLoading, setTimeLoading] = useState(false);
-
-  // 加载爽约设置
-  useEffect(() => {
-    loadNoShowConfig();
-  }, []);
-
-  // 加载特殊日期设置
-  useEffect(() => {
-    loadSpecialDateList();
-  }, []);
-
-  const loadNoShowConfig = async () => {
-    try {
-      const config = await getNoShowConfig();
-      noShowForm.setFieldsValue({
-        lateMinutes: config.threshold,
-        noShowCount: config.threshold,
-        blacklistDays: config.blacklistDays,
-      });
-    } catch (error) {
-      console.error("加载爽约设置失败:", error);
-    }
-  };
-
-  const loadSpecialDateList = async () => {
-    setTimeLoading(true);
-    try {
-      const result = await getSpecialDateList();
-      setTimeSettings(result.list || []);
-    } catch (error) {
-      console.error("加载特殊日期设置失败:", error);
-      message.error("加载特殊日期设置失败");
-    } finally {
-      setTimeLoading(false);
-    }
-  };
+  const [timeSettings, setTimeSettings] = useState<VisitTimeSetting[]>([
+    {
+      id: "1",
+      dateRange: [dayjs("2025-07-01"), dayjs("2025-08-31")],
+      timeRange: [dayjs("08:30", "HH:mm"), dayjs("17:30", "HH:mm")],
+      remark: "入校时间",
+    },
+  ]);
 
   // 保存爽约设置
   const handleSaveNoShow = async (values: NoShowSettings) => {
     setLoading(true);
     try {
-      await updateNoShowConfig({
-        enabled: true,
-        threshold: values.noShowCount,
-        blacklistDays: values.blacklistDays,
-      });
+      console.log("保存爽约设置:", values);
       message.success("保存成功");
     } catch (error) {
       message.error("保存失败");
@@ -92,71 +61,42 @@ const SettingsPage = () => {
     }
   };
 
-  // 添加特殊日期
-  const handleAddTimeSetting = async () => {
+  // 添加入校时间
+  const handleAddTimeSetting = () => {
     const values = timeForm.getFieldsValue();
-    if (!values.date || !values.timeRange) {
+    if (!values.dateRange || !values.timeRange) {
       message.error("请填写完整信息");
       return;
     }
-
-    setTimeLoading(true);
-    try {
-      await addSpecialDate({
-        startDate: values.date.format("YYYY-MM-DD"),
-        endDate: values.date.format("YYYY-MM-DD"),
-        dateType: values.type || 1,
-        remark: values.remark || "入校时间",
-        startTime: values.timeRange[0].format("HH:mm"),
-        endTime: values.timeRange[1].format("HH:mm"),
-      });
-      await loadSpecialDateList();
-      timeForm.resetFields();
-      message.success("添加成功");
-    } catch (error) {
-      message.error("添加失败");
-    } finally {
-      setTimeLoading(false);
-    }
+    const newSetting: VisitTimeSetting = {
+      id: Date.now().toString(),
+      dateRange: values.dateRange,
+      timeRange: values.timeRange,
+      remark: values.remark || "",
+    };
+    setTimeSettings([...timeSettings, newSetting]);
+    timeForm.resetFields();
+    message.success("添加成功");
   };
 
-  // 删除特殊日期
-  const handleDeleteTimeSetting = async (id: number) => {
-    setTimeLoading(true);
-    try {
-      await deleteSpecialDate(id);
-      setTimeSettings(timeSettings.filter((item) => item.specialDateId !== id));
-      message.success("删除成功");
-    } catch (error) {
-      message.error("删除失败");
-    } finally {
-      setTimeLoading(false);
-    }
+  // 删除入校时间
+  const handleDeleteTimeSetting = (id: string) => {
+    setTimeSettings(timeSettings.filter((item) => item.id !== id));
+    message.success("删除成功");
   };
 
   const timeColumns = [
     {
       title: "日期范围",
       key: "dateRange",
-      render: (_: unknown, record: SpecialDate) =>
-        `${record.startDate} 至 ${record.endDate}`,
+      render: (_: unknown, record: VisitTimeSetting) =>
+        `${record.dateRange[0].format("YYYY-MM-DD")} 至 ${record.dateRange[1].format("YYYY-MM-DD")}`,
     },
     {
       title: "时间范围",
       key: "timeRange",
-      render: (_: unknown, record: SpecialDate) => {
-        if (record.startTime && record.endTime) {
-          return `${record.startTime} 至 ${record.endTime}`;
-        }
-        return "-";
-      },
-    },
-    {
-      title: "类型",
-      key: "dateType",
-      render: (_: unknown, record: SpecialDate) => {
-        return record.dateType === 1 ? "工作日" : "节假日";
-      },
+      render: (_: unknown, record: VisitTimeSetting) =>
+        `${record.timeRange[0].format("HH:mm")} 至 ${record.timeRange[1].format("HH:mm")}`,
     },
     {
       title: "备注",
@@ -166,13 +106,12 @@ const SettingsPage = () => {
     {
       title: "操作",
       key: "action",
-      render: (_: unknown, record: SpecialDate) => (
+      render: (_: unknown, record: VisitTimeSetting) => (
         <Button
           type="link"
           danger
           icon={<DeleteOutlined />}
-          onClick={() => handleDeleteTimeSetting(record.specialDateId)}
-          loading={timeLoading}
+          onClick={() => handleDeleteTimeSetting(record.id)}
         >
           删除
         </Button>
@@ -236,15 +175,15 @@ const SettingsPage = () => {
         <div>
           <Form form={timeForm} layout="inline" style={{ marginBottom: 24 }}>
             <Form.Item
-              label="日期"
-              name="date"
+              label="开始日期"
+              name="dateRange"
               rules={[{ required: true, message: "请选择日期" }]}
             >
-              <DatePicker style={{ width: 180 }} />
+              <DateRangePicker placeholder={["开始日期", "结束日期"]} />
             </Form.Item>
 
             <Form.Item
-              label="时间范围"
+              label="开始时间"
               name="timeRange"
               rules={[{ required: true, message: "请选择时间" }]}
             >
@@ -254,16 +193,7 @@ const SettingsPage = () => {
               />
             </Form.Item>
 
-            <Form.Item label="类型">
-              <Form.Item name="type" style={{ margin: 0 }}>
-                <Select defaultValue={1} style={{ width: 100 }}>
-                  <Select.Option value={1}>工作日</Select.Option>
-                  <Select.Option value={2}>节假日</Select.Option>
-                </Select>
-              </Form.Item>
-            </Form.Item>
-
-            <Form.Item label="备注" name="remark">
+            <Form.Item label="备注名称" name="remark">
               <Input placeholder="请输入备注" style={{ width: 150 }} />
             </Form.Item>
 
@@ -272,7 +202,6 @@ const SettingsPage = () => {
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={handleAddTimeSetting}
-                loading={timeLoading}
               >
                 新增
               </Button>
@@ -284,7 +213,6 @@ const SettingsPage = () => {
             dataSource={timeSettings}
             rowKey="id"
             pagination={false}
-            loading={timeLoading}
           />
         </div>
       ),

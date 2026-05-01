@@ -1,14 +1,16 @@
 export { get, post, put, del } from "@/utils/request";
 
-export * from "../setting/user";
-export * from "./application";
-export * from "../setting/record";
+export * from "./modules/setting/user";
+export * from "./modules/auidt/application";
+export * from "./modules/setting/record";
 
-export * from "../setting/visitor";
-export * from "./admin-application";
-export * from "./audit";
+export * from "./modules/setting/visitor";
+export * from "./modules/auidt/admin-application";
+export * from "./modules/auidt/audit";
 
-export * from "./auth";
-export * from "../admin/manager";
+export * from "./modules/auidt/auth";
+export * from "./manager";
 export * from "./config";
 export * from "./monitor";
+
+export * from "./modules/setting/settings";
