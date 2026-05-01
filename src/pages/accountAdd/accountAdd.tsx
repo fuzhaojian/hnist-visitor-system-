@@ -1,14 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  Card,
-  Form,
-  Input,
-  Button,
-  message,
-  Space,
-  Table,
-  Popconfirm,
-} from "antd";
+import { Card, Form, Input, Button, Space, Table, Popconfirm, App } from "antd";
 import {
   UserOutlined,
   LockOutlined,
@@ -22,13 +13,13 @@ import {
   getManagerList,
   addManager,
   deleteManager,
-  type ManagerItem,
 } from "@/api/modules/admin/manager";
 
 const AccountAddPage: React.FC = () => {
+  const { message } = App.useApp();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [adminList, setAdminList] = useState<ManagerItem[]>([]);
+  const [adminList, setAdminList] = useState<any[]>([]);
   const [tableLoading, setTableLoading] = useState(false);
 
   const fetchManagerList = async () => {
@@ -71,17 +62,16 @@ const AccountAddPage: React.FC = () => {
       setLoading(true);
       const values = await form.validateFields();
 
-      const res = (await addManager(values)) as any;
-      if (res.code === 0 || res.code === 200) {
-        message.success("管理员账号添加成功");
-        form.resetFields();
-        fetchManagerList();
-      } else {
-        message.error(res.msg || "添加失败");
+      await addManager(values);
+      message.success("管理员账号添加成功");
+      form.resetFields();
+      fetchManagerList();
+    } catch (error: any) {
+      if (error?.errorFields) {
+        return;
       }
-    } catch (error) {
-      console.error("表单验证失败:", error);
-      message.error("添加失败");
+      console.error("添加失败:", error);
+      message.error(error?.message || "添加失败");
     } finally {
       setLoading(false);
     }
@@ -91,27 +81,23 @@ const AccountAddPage: React.FC = () => {
     form.resetFields();
   };
 
-  const handleRevokeAdmin = async (record: ManagerItem) => {
+  const handleRevokeAdmin = async (record: any) => {
     if (record.username === "admin") {
       message.warning("超级管理员不能撤销");
       return;
     }
     try {
-      const res = (await deleteManager(record.id)) as any;
-      if (res.code === 0 || res.code === 200) {
-        message.success(`已撤销 ${record.username} 的管理员权限`);
-        fetchManagerList();
-      } else {
-        message.error(res.msg || "撤销失败");
-      }
-    } catch (error) {
+      await deleteManager(record.adminId);
+      message.success(`已撤销 ${record.username} 的管理员权限`);
+      fetchManagerList();
+    } catch (error: any) {
       console.error("撤销失败:", error);
-      message.error("撤销失败");
+      message.error(error?.message || "撤销失败");
     }
   };
 
   const columns = [
-    { title: "ID", dataIndex: "id", key: "id", width: 80 },
+    { title: "ID", dataIndex: "adminId", key: "adminId", width: 80 },
     { title: "用户名", dataIndex: "username", key: "username", width: 150 },
     { title: "手机号", dataIndex: "phone", key: "phone", width: 150 },
     {
@@ -124,7 +110,7 @@ const AccountAddPage: React.FC = () => {
       title: "操作",
       key: "action",
       width: 120,
-      render: (_: any, record: ManagerItem) => {
+      render: (_: any, record: any) => {
         if (record.username === "admin") {
           return <span style={{ color: "#999" }}>-</span>;
         }
@@ -226,7 +212,7 @@ const AccountAddPage: React.FC = () => {
           <Table
             columns={columns}
             dataSource={adminList}
-            rowKey={(record) => record.id || record.username}
+            rowKey={(record) => record.adminId || record.username}
             loading={tableLoading}
             pagination={{ pageSize: 10 }}
             size="middle"
