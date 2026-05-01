@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Card, Form, Input, Button, Avatar, Typography, Space, message, Divider, Tabs } from 'antd'
+import { Card, Form, Input, Button, Avatar, Typography, Space, Divider, Tabs, App } from 'antd'
 import { UserOutlined, MailOutlined, PhoneOutlined, LockOutlined, EditOutlined, KeyOutlined } from '@ant-design/icons'
 import { useUserStore } from '@/stores'
+import { updateUserInfo, changeUserPassword } from '@/api/modules/setting/settings'
 
 const { Title, Text } = Typography
 
 const ProfilePage = () => {
+  const { message } = App.useApp()
   const { userInfo, setUserInfo } = useUserStore()
   const [infoForm] = Form.useForm()
   const [pwdForm] = Form.useForm()
@@ -15,11 +17,17 @@ const ProfilePage = () => {
   const handleInfoSubmit = async (values: any) => {
     setInfoLoading(true)
     try {
-      await new Promise(resolve => setTimeout(resolve, 800))
-      setUserInfo({ ...userInfo, nickname: values.nickname, email: values.email, phone: values.phone })
+      await updateUserInfo({
+        realName: values.realName,
+        phone: values.phone,
+        email: values.email,
+        avatar: values.avatar,
+        gender: values.gender,
+      })
+      setUserInfo({ ...userInfo, nickname: values.realName, email: values.email, phone: values.phone })
       message.success('个人信息修改成功！')
-    } catch (error) {
-      message.error('修改失败，请重试')
+    } catch (error: any) {
+      message.error(error?.message || '修改失败，请重试')
     } finally {
       setInfoLoading(false)
     }
@@ -32,11 +40,15 @@ const ProfilePage = () => {
     }
     setPwdLoading(true)
     try {
-      await new Promise(resolve => setTimeout(resolve, 800))
+      await changeUserPassword({
+        oldPassword: values.oldPassword,
+        newPassword: values.newPassword,
+        confirmPassword: values.confirmPassword,
+      })
       message.success('密码修改成功！')
       pwdForm.resetFields()
-    } catch (error) {
-      message.error('密码修改失败，请重试')
+    } catch (error: any) {
+      message.error(error?.message || '密码修改失败，请重试')
     } finally {
       setPwdLoading(false)
     }
@@ -57,7 +69,7 @@ const ProfilePage = () => {
         layout="vertical"
         initialValues={{
           username: userInfo?.username,
-          nickname: userInfo?.nickname,
+          realName: userInfo?.nickname || userInfo?.realName,
           email: userInfo?.email,
           phone: userInfo?.phone,
         }}
@@ -69,11 +81,11 @@ const ProfilePage = () => {
         </Form.Item>
 
         <Form.Item
-          name="nickname"
-          label="昵称"
-          rules={[{ required: true, message: '请输入昵称' }]}
+          name="realName"
+          label="真实姓名"
+          rules={[{ required: true, message: '请输入真实姓名' }]}
         >
-          <Input prefix={<EditOutlined />} placeholder="请输入昵称" />
+          <Input prefix={<EditOutlined />} placeholder="请输入真实姓名" />
         </Form.Item>
 
         <Form.Item

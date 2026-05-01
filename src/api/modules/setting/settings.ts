@@ -60,6 +60,20 @@ export interface UpdateSpecialDateParams {
   endTime?: string;
 }
 
+export interface UpdateUserInfoParams {
+  realName?: string;
+  phone?: string;
+  email?: string;
+  avatar?: string;
+  gender?: number;
+}
+
+export interface ChangeUserPasswordParams {
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 export const getNotificationSettings = async (): Promise<NotificationSettings> => {
   const res: any = await get('/renren-fast/api/settings/notification');
   return res.data || res;
@@ -97,4 +111,12 @@ export const updateSpecialDate = async (id: number, data: UpdateSpecialDateParam
 
 export const deleteSpecialDate = async (id: number): Promise<void> => {
   await del(`/renren-fast/admin/config/special-date/delete/${id}`);
+};
+
+export const updateUserInfo = async (data: UpdateUserInfoParams): Promise<void> => {
+  await post('/renren-fast/api/user/update', data);
+};
+
+export const changeUserPassword = async (data: ChangeUserPasswordParams): Promise<void> => {
+  await post('/renren-fast/api/user/password', data);
 };
